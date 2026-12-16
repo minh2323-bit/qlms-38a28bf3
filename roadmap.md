@@ -104,3 +104,8 @@ Scope: this project remains a mockup. Exam data and account selection are in-mem
 - [x] Rename the teacher picker search field to "Tìm tên nội dung" and drop the Bài tập / Bài kiểm tra labels above the list.
 - [x] Swap the exam-level filter for a class-name filter when Bài tập or Bài kiểm tra is selected, importing only that class's scores.
 - [x] Verify both pickers in the browser and keep the focused filter tests passing.
+# Quản trị Sở account
+
+- [x] Add the Quản trị Sở account to the avatar switcher with its own menu.
+- [x] Build Trang chủ, Quản lý học liệu (approval tabs driven by Cấu hình), Kỳ thi cấp Sở (4 submenus), Quản lý tài khoản and Cấu hình.
+- [x] Test the approval-tab rule and check the flow in the browser.

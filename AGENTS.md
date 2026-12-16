@@ -28,3 +28,4 @@
 - DTI overview applies one submitted filter to every dataset via the existing mock report unit/activity assignments; keep draft filter edits separate until search so charts and index totals use the same scope.
 - AppShell can expose a controlled school-year selection to report pages so the header and report subtitle stay synchronized; the displayed DTI update timestamp describes the mock dataset, not page load time.
 - DTI homework completion compares submitted homework with explicit assigned-homework totals in student mock rows, never teacher grading counts or lesson-content rates.
+- The Sở administrator lives under `/so/*` with its own AppShell role and nav; `src/lib/department.ts` is its in-memory store so the Cấu hình approval switch and Quản lý học liệu share one state across navigation.

@@ -181,6 +181,23 @@ const PRINCIPAL_NAV: NavItem[] = [
   },
 ];
 
+const DEPARTMENT_NAV: NavItem[] = [
+  { icon: Home, label: "Trang chủ", to: "/so" },
+  { icon: Library, label: "Quản lý\nhọc liệu", to: "/so/hoc-lieu" },
+  {
+    icon: FolderKanban,
+    label: "Kỳ thi\ncấp Sở",
+    submenu: [
+      { icon: Landmark, label: "Kỳ thi chính thức", to: "/so/ky-thi/chinh-thuc" },
+      { icon: School, label: "Kỳ thi ôn tập", to: "/so/ky-thi/on-tap" },
+      { icon: FileCheck2, label: "Đề thi", to: "/so/ky-thi/de-thi" },
+      { icon: BookOpenCheck, label: "Ngân hàng câu hỏi", to: "/so/ky-thi/ngan-hang-cau-hoi" },
+    ],
+  },
+  { icon: UserCog, label: "Quản lý\ntài khoản", to: "/so/tai-khoan" },
+  { icon: Settings, label: "Cấu hình", to: "/so/cau-hinh" },
+];
+
 const HOMEROOM_NAV: NavItem[] = TEACHER_NAV.map((it) =>
   it.label === "Trang chủ" ? { ...it, to: "/gvcn" } : it,
 ).flatMap((it) =>
@@ -189,13 +206,16 @@ const HOMEROOM_NAV: NavItem[] = TEACHER_NAV.map((it) =>
     : [it],
 );
 
-export type AppRole = "teacher" | "student" | "principal" | "homeroom";
+export type AppRole = "teacher" | "student" | "principal" | "homeroom" | "department";
+
+const isDepartmentPath = (pathname: string) => pathname === "/so" || pathname.startsWith("/so/");
 
 export function SidebarNav({ role = "teacher" }: { role?: AppRole }) {
   const pathname = useRouterState({ select: (s) => s.location.pathname });
   const NAV = role === "student" ? STUDENT_NAV
     : role === "principal" ? PRINCIPAL_NAV
     : role === "homeroom" ? HOMEROOM_NAV
+    : role === "department" ? DEPARTMENT_NAV
     : TEACHER_NAV;
   return (
     <aside className="w-24 bg-slate-100 border-r flex flex-col items-center py-4 gap-1 shrink-0">
@@ -256,8 +276,9 @@ export function TopBar({ role = "teacher", schoolYear, onSchoolYearChange }: { r
   const isStudent = role === "student";
   const isPrincipal = role === "principal";
   const isHomeroom = role === "homeroom";
-  const name = isStudent ? "Phí Song Ngân" : isPrincipal ? "H/t Nguyễn Thị Mai Lan" : isHomeroom ? "GVCN Trần Bích Ngọc" : isExamLeader ? "Tổ trưởng Nguyễn Minh Khang" : "G/v Phùng Thúy Hằng";
-  const subtitle = isStudent ? "Học sinh · Lớp 4A" : isPrincipal ? "Hiệu trưởng" : isHomeroom ? "Giáo viên chủ nhiệm · Lớp 4A" : isExamLeader ? "Tổ trưởng/Tổ phó" : "Giáo viên";
+  const isDepartment = role === "department";
+  const name = isDepartment ? "Nguyễn Văn Minh" : isStudent ? "Phí Song Ngân" : isPrincipal ? "H/t Nguyễn Thị Mai Lan" : isHomeroom ? "GVCN Trần Bích Ngọc" : isExamLeader ? "Tổ trưởng Nguyễn Minh Khang" : "G/v Phùng Thúy Hằng";
+  const subtitle = isDepartment ? "Quản trị Sở" : isStudent ? "Học sinh · Lớp 4A" : isPrincipal ? "Hiệu trưởng" : isHomeroom ? "Giáo viên chủ nhiệm · Lớp 4A" : isExamLeader ? "Tổ trưởng/Tổ phó" : "Giáo viên";
   const greeting = isStudent ? "Chào mừng," : "Xin chào,";
   const avatar = isStudent ? studentAvatar : isPrincipal ? principalAvatar : teacherAvatar;
   const YEARS = ["2025 - 2026", "2024 - 2025", "2023 - 2024", "2022 - 2023"];
@@ -304,20 +325,26 @@ export function TopBar({ role = "teacher", schoolYear, onSchoolYearChange }: { r
           <span className="absolute top-1 right-1 h-2 w-2 rounded-full bg-rose-500" />
         </button>
         <div className="text-right">
-          <p className="text-sm font-semibold text-slate-800">Tiểu học Tô Hiệu</p>
+          <p className="text-sm font-semibold text-slate-800">{isDepartment ? "Sở GD&ĐT Hà Nội" : "Tiểu học Tô Hiệu"}</p>
           <p className="text-xs text-slate-500">{subtitle}</p>
         </div>
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
             <button className="flex items-center gap-1 rounded-full pl-1 pr-2 py-0.5 hover:bg-slate-100 transition">
-              <img
-                src={avatar}
-                alt="Ảnh đại diện"
-                width={40}
-                height={40}
-                loading="lazy"
-                className="h-10 w-10 rounded-full object-cover ring-2 ring-indigo-100"
-              />
+              {isDepartment ? (
+                <span className="h-10 w-10 rounded-full bg-exam-primary text-white grid place-items-center ring-2 ring-indigo-100">
+                  <Landmark className="h-5 w-5" />
+                </span>
+              ) : (
+                <img
+                  src={avatar}
+                  alt="Ảnh đại diện"
+                  width={40}
+                  height={40}
+                  loading="lazy"
+                  className="h-10 w-10 rounded-full object-cover ring-2 ring-indigo-100"
+                />
+              )}
               <ChevronDown className="h-4 w-4 text-slate-500" />
             </button>
           </DropdownMenuTrigger>
@@ -366,6 +393,15 @@ export function TopBar({ role = "teacher", schoolYear, onSchoolYearChange }: { r
                 </div>
               </Link>
             </DropdownMenuItem>
+            <DropdownMenuItem asChild>
+              <Link to="/so" onClick={() => selectDemoAccount("department")} className="flex items-center gap-2 cursor-pointer">
+                <span className="h-7 w-7 rounded-full bg-exam-primary text-white grid place-items-center shrink-0"><Landmark className="h-4 w-4" /></span>
+                <div className="flex flex-col">
+                  <span className="text-sm font-medium">Quản trị Sở</span>
+                  <span className="text-[11px] text-slate-500">Nguyễn Văn Minh</span>
+                </div>
+              </Link>
+            </DropdownMenuItem>
           </DropdownMenuContent>
         </DropdownMenu>
       </div>
@@ -380,9 +416,11 @@ export function AppShell({ children, role: roleProp, schoolYear, onSchoolYearCha
     if (pathname.startsWith("/hieu-truong")) selectDemoAccount("principal");
     else if (pathname.startsWith("/hoc-sinh")) selectDemoAccount("student");
     else if (pathname.startsWith("/gvcn")) selectDemoAccount("homeroom");
+    else if (isDepartmentPath(pathname)) selectDemoAccount("department");
   }, [pathname]);
   const role: AppRole = roleProp
     ?? (pathname.startsWith("/ky-thi") ? (demoAccount === "leader" ? "teacher" : demoAccount)
+      : isDepartmentPath(pathname) ? "department"
       : pathname.startsWith("/hoc-sinh") ? "student"
       : pathname.startsWith("/hieu-truong") ? "principal"
       : pathname.startsWith("/gvcn") || pathname.startsWith("/thoi-khoa-bieu") ? "homeroom"

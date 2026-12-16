@@ -1,7 +1,7 @@
 import { useSyncExternalStore } from "react";
 
 // Presentation-only account selection for the mockup, never authorization.
-export type DemoAccount = "teacher" | "leader" | "principal" | "homeroom" | "student";
+export type DemoAccount = "teacher" | "leader" | "principal" | "homeroom" | "student" | "department";
 let account: DemoAccount = "teacher";
 const listeners = new Set<() => void>();
 export function selectDemoAccount(next: DemoAccount) {
@@ -17,4 +17,5 @@ export function useDemoAccount() {
 export const DEMO_NAMES: Record<DemoAccount, string> = {
   teacher: "G/v Phùng Thúy Hằng", leader: "Tổ trưởng Nguyễn Minh Khang",
   principal: "H/t Nguyễn Thị Mai Lan", homeroom: "GVCN Trần Bích Ngọc", student: "Phí Song Ngân",
+  department: "Nguyễn Văn Minh",
 };
