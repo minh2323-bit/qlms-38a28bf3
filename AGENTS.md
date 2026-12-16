@@ -29,3 +29,4 @@
 - AppShell can expose a controlled school-year selection to report pages so the header and report subtitle stay synchronized; the displayed DTI update timestamp describes the mock dataset, not page load time.
 - DTI homework completion compares submitted homework with explicit assigned-homework totals in student mock rows, never teacher grading counts or lesson-content rates.
 - The Sở administrator lives under `/so/*` with its own AppShell role and nav; `src/lib/department.ts` is its in-memory store so the Cấu hình approval switch and Quản lý học liệu share one state across navigation.
+- Sở dashboard analytics use department material identities and moderation state with explicitly labeled supplemental mock usage/question metrics; one URL filter scopes all cards, charts and lists, and period comparisons use an equal-length preceding interval to avoid invented growth.

@@ -281,7 +281,7 @@ export function TopBar({ role = "teacher", schoolYear, onSchoolYearChange }: { r
   const subtitle = isDepartment ? "Quản trị Sở" : isStudent ? "Học sinh · Lớp 4A" : isPrincipal ? "Hiệu trưởng" : isHomeroom ? "Giáo viên chủ nhiệm · Lớp 4A" : isExamLeader ? "Tổ trưởng/Tổ phó" : "Giáo viên";
   const greeting = isStudent ? "Chào mừng," : "Xin chào,";
   const avatar = isStudent ? studentAvatar : isPrincipal ? principalAvatar : teacherAvatar;
-  const YEARS = ["2025 - 2026", "2024 - 2025", "2023 - 2024", "2022 - 2023"];
+  const YEARS = isDepartment ? ["2026 - 2027", "2025 - 2026", "2024 - 2025"] : ["2025 - 2026", "2024 - 2025", "2023 - 2024", "2022 - 2023"];
   const [localYear, setLocalYear] = useState("2025 - 2026");
   const year = schoolYear ?? localYear;
 
