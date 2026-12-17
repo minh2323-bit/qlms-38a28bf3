@@ -118,3 +118,7 @@ Scope: this project remains a mockup. Exam data and account selection are in-mem
 # Sở material management reference layout
 - [x] Match toolbar, left filters and selectable material table to the supplied reference.
 - [x] Preserve approval configuration and actions; verify filters and selection in the browser.
+
+# Giao diện cấp Sở theo ảnh
+- [x] Đồng bộ nền xanh nhạt, khung trắng, chữ và màu thao tác theo hai ảnh mẫu.
+- [x] Kiểm tra Trang chủ và Quản lý học liệu trên trình duyệt, giữ nguyên các chức năng.

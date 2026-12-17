@@ -23,7 +23,7 @@ export const Route = createFileRoute("/so/")({
   ] }), component: DepartmentHome,
 });
 const fmt = (n: number) => n.toLocaleString("vi-VN", { maximumFractionDigits: 1 });
-const panel = "rounded-xl border border-border bg-card p-5 shadow-xs";
+const panel = "department-panel rounded-xl border border-border bg-card p-5";
 const control = "h-9 w-full rounded-md border border-input bg-background px-2 text-[13px] focus:outline-none focus:ring-2 focus:ring-ring";
 const KPI = [
   { label: "Tổng học liệu trên Trục", icon: BookOpen }, { label: "Ngân hàng câu hỏi dùng chung", icon: Layers3 },
@@ -84,7 +84,7 @@ function DepartmentHome() {
     <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3" aria-label="Chỉ số tổng quan">
       {KPI.map((k, i) => <button type="button" key={k.label} onClick={() => setDetail(i)} className={`${panel} group text-left transition hover:border-exam-primary/50 focus-visible:ring-2 focus-visible:ring-ring ${i === 2 && d.overdue ? "border-destructive/40 bg-destructive/5" : ""}`}>
         <div className="flex items-center justify-between gap-2"><span className="font-medium text-muted-foreground">{k.label}</span><k.icon className={`size-5 ${i === 2 && d.overdue ? "text-destructive" : "text-exam-primary"}`}/></div>
-        <p className="mt-3 text-3xl font-bold" data-testid={`department-kpi-${i}`}>{fmt(d.values[i] ?? 0)}{i === 3 ? "%" : ""}</p>
+        <p className="mt-3 text-3xl font-bold text-exam-primary" data-testid={`department-kpi-${i}`}>{fmt(d.values[i] ?? 0)}{i === 3 ? "%" : ""}</p>
         <p className="mt-1 text-xs text-exam-success">{comparison(i)}</p><p className={`mt-3 text-xs ${i === 2 && d.overdue ? "font-semibold text-destructive" : "text-muted-foreground"}`}>{descriptions[i]}</p>
         <span className="mt-3 inline-flex items-center gap-1 text-xs font-semibold text-exam-primary">Xem chi tiết<ArrowUpRight className="size-3.5"/></span>
       </button>)}

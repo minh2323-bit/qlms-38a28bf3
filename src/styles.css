@@ -73,11 +73,13 @@ html { font-size: 16.75px; }
   --color-exam-warning: var(--exam-warning);
   --color-exam-warning-tint: var(--exam-warning-tint);
   --color-material-action: var(--material-action);
+  --color-material-approved: var(--material-approved);
   --color-material-reject: var(--material-reject);
   --color-material-table-head: var(--material-table-head);
 }
 
 :root {
+  --material-approved: oklch(0.52 0.15 151);
   --material-action: oklch(0.46 0.1 235);
   --material-reject: oklch(0.56 0.14 55);
   --material-table-head: oklch(0.925 0.006 260);
@@ -135,6 +137,7 @@ html { font-size: 16.75px; }
 }
 
 .dark {
+  --material-approved: oklch(0.76 0.12 151);
   --material-action: oklch(0.73 0.11 235);
   --material-reject: oklch(0.73 0.13 65);
   --material-table-head: oklch(0.28 0.02 260);
@@ -245,3 +248,82 @@ html { font-size: 16.75px; }
 .dti-month-scroll::-webkit-scrollbar { height: 9px; }
 .dti-month-scroll::-webkit-scrollbar-track { background: var(--muted); border-radius: 4px; }
 .dti-month-scroll::-webkit-scrollbar-thumb { background: var(--dti-blue-soft); border-radius: 4px; }
+
+/* Sở reference system: pale blue canvas, white surfaces, compact tables. */
+.department-theme {
+  --background: oklch(0.958 0.018 263);
+  --foreground: oklch(0.23 0.008 260);
+  --card: oklch(1 0 0);
+  --card-foreground: var(--foreground);
+  --primary: oklch(0.47 0.18 260);
+  --primary-foreground: oklch(1 0 0);
+  --secondary: oklch(0.97 0.012 260);
+  --muted: oklch(0.965 0.006 260);
+  --muted-foreground: oklch(0.51 0.023 260);
+  --accent: oklch(0.94 0.025 260);
+  --accent-foreground: var(--primary);
+  --border: oklch(0.9 0.012 260);
+  --input: oklch(0.84 0.006 260);
+  --ring: oklch(0.55 0.16 250);
+  --exam-primary: var(--primary);
+  --exam-tint: oklch(0.955 0.024 260);
+  --material-action: oklch(0.48 0.11 237);
+  --material-approved: oklch(0.52 0.15 151);
+  --material-reject: oklch(0.56 0.22 18);
+  --material-table-head: oklch(0.922 0.006 260);
+  --department-heading: oklch(0.36 0.025 260);
+  background: var(--background);
+  color: var(--foreground);
+  font-family: Arial, Helvetica, sans-serif;
+  font-size: 13px;
+  line-height: 1.5;
+}
+.department-theme > aside { background: var(--card); border-color: var(--border); }
+.department-theme header { background: var(--card); border-color: var(--border); }
+.department-theme main { padding: 20px; }
+.department-theme h1 { font-size: 26px; line-height: 1.3; letter-spacing: -0.4px; }
+.department-theme h2 { color: var(--department-heading); font-size: 18px; line-height: 1.4; }
+.department-theme .department-panel { border-radius: 12px; box-shadow: 0 1px 2px color-mix(in oklch, var(--foreground) 3%, transparent); }
+.department-theme .department-panel > .text-3xl { font-size: 30px; }
+.department-theme .department-panel > div > .font-medium { color: var(--department-heading); font-size: 15px; font-weight: 600; }
+.department-theme input:not([type="radio"]):not([type="checkbox"]),
+.department-theme select,
+.department-theme [data-slot="select-trigger"] { background: var(--card); border-radius: 4px; }
+.department-theme table { font-size: 13px; }
+.department-theme thead { background: var(--material-table-head); }
+.department-theme th { color: var(--department-heading); font-weight: 600; }
+.department-materials { border-radius: 6px; min-height: 580px; }
+.department-toolbar { background: var(--card); }
+.department-toolbar [data-slot="button"],
+.department-toolbar [data-slot="input"],
+.department-toolbar [data-slot="select-trigger"] { min-height: 36px; border-radius: 4px; box-shadow: none; }
+.department-materials tbody tr { background: var(--card); }
+.department-materials tbody tr:nth-child(odd) { background: var(--muted); }
+.department-materials tbody tr:hover,
+.department-materials tbody tr[data-state="selected"] { background: var(--accent); }
+.department-materials td { padding-top: 12px; padding-bottom: 12px; }
+.department-materials td [data-slot="button"] { border-radius: 4px; font-size: 12px; height: 30px; }
+@media (max-width: 767px) {
+  .department-theme main { padding: 12px; }
+  .department-theme h1 { font-size: 22px; }
+  .department-materials { min-height: 0; }
+}
+.dark .department-theme {
+  --background: oklch(0.19 0.023 263);
+  --foreground: oklch(0.96 0.006 260);
+  --card: oklch(0.24 0.023 263);
+  --primary: oklch(0.76 0.12 260);
+  --primary-foreground: oklch(0.19 0.023 263);
+  --secondary: oklch(0.28 0.023 260);
+  --muted: oklch(0.28 0.023 260);
+  --muted-foreground: oklch(0.75 0.023 260);
+  --accent: oklch(0.32 0.04 260);
+  --border: oklch(0.36 0.023 260);
+  --input: var(--border);
+  --exam-tint: var(--accent);
+  --material-action: oklch(0.76 0.11 237);
+  --material-approved: oklch(0.76 0.12 151);
+  --material-reject: oklch(0.74 0.15 18);
+  --material-table-head: oklch(0.3 0.023 260);
+  --department-heading: var(--foreground);
+}

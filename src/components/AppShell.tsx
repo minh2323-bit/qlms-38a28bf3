@@ -426,7 +426,7 @@ export function AppShell({ children, role: roleProp, schoolYear, onSchoolYearCha
       : pathname.startsWith("/gvcn") || pathname.startsWith("/thoi-khoa-bieu") ? "homeroom"
       : "teacher");
   return (
-    <div className="min-h-screen bg-slate-50 flex">
+    <div className={role === "department" ? "department-theme min-h-screen flex" : "min-h-screen bg-slate-50 flex"}>
       <SidebarNav role={role} />
       <div className="flex-1 min-w-0 flex flex-col">
         <TopBar role={role} {...(schoolYear ? { schoolYear } : {})} {...(onSchoolYearChange ? { onSchoolYearChange } : {})} />

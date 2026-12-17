@@ -32,8 +32,8 @@ export const Route = createFileRoute("/so/hoc-lieu")({
 
 const STATUS_TAG: Record<ApprovalStatus, { label: string; cls: string }> = {
   pending: { label: "Chờ duyệt", cls: "text-exam-warning" },
-  approved: { label: "Đã duyệt", cls: "text-exam-success" },
-  rejected: { label: "Đã từ chối", cls: "text-exam-primary" },
+  approved: { label: "Đã duyệt", cls: "text-material-approved" },
+  rejected: { label: "Đã từ chối", cls: "text-material-action" },
 };
 const COLUMNS = [
   { key: "name", label: "Tên học liệu" }, { key: "subject", label: "Môn" },
@@ -83,8 +83,8 @@ function DepartmentMaterials() {
         <p className="text-sm text-muted-foreground">Học liệu do các trường trong Sở chia sẻ</p></div>
       <p className="text-sm text-muted-foreground"><span data-testid="material-total" className="font-semibold text-exam-primary">{materials.length}</span> học liệu · {new Set(materials.map(m => m.school)).size} trường chia sẻ</p>
     </div>
-    <section className="min-w-0 overflow-hidden rounded-lg border border-border bg-card text-card-foreground" aria-label="Danh sách học liệu" {...(hydrated ? { "data-testid": "department-materials-ready" } : {})}>
-      <div className="flex flex-wrap items-center gap-2 border-b border-border p-2">
+    <section className="department-materials min-w-0 overflow-hidden rounded-lg border border-border bg-card text-card-foreground" aria-label="Danh sách học liệu" {...(hydrated ? { "data-testid": "department-materials-ready" } : {})}>
+      <div className="department-toolbar flex flex-wrap items-center gap-2 border-b border-border p-2">
         <Button variant="outline" size="icon" aria-label={sidebar ? "Ẩn bộ lọc" : "Hiện bộ lọc"} aria-expanded={sidebar} onClick={() => setSidebar(!sidebar)}><PanelLeftClose /></Button>
         <Select value={search.grade || "all"} onValueChange={v => update({ grade: v === "all" ? undefined : v })}>
           <SelectTrigger className="w-28 text-[13px]" aria-label="Khối"><SelectValue placeholder="Tất cả" /></SelectTrigger>
@@ -107,11 +107,11 @@ function DepartmentMaterials() {
           <Popover><PopoverTrigger asChild><Button variant="outline" size="icon" aria-label="Hiển thị cột"><Columns3 /></Button></PopoverTrigger><PopoverContent align="end" className="w-56 space-y-3"><p className="text-sm font-semibold">Hiển thị cột</p>{COLUMNS.map(c => <label key={c.key} className="flex items-center gap-2 text-sm"><Checkbox checked={visible(c.key)} disabled={c.key === "name"} onCheckedChange={v => setHidden(prev => v ? prev.filter(k => k !== c.key) : [...prev, c.key])} />{c.label}</label>)}</PopoverContent></Popover>
           {requireApproval && <><span className="whitespace-nowrap text-xs text-muted-foreground">Đã chọn {selection.length}</span>
             <Button size="sm" disabled={selection.length === 0 || selection.every(m => m.status === "rejected")} className="bg-material-reject text-primary-foreground hover:bg-material-reject/90" onClick={() => decide(selection.map(m => m.id), "rejected")}>Từ chối</Button>
-            <Button size="sm" disabled={selection.length === 0 || selection.every(m => m.status === "approved")} className="bg-material-action text-primary-foreground hover:bg-material-action/90" onClick={() => decide(selection.map(m => m.id), "approved")}>Duyệt</Button></>}
+            <Button size="sm" disabled={selection.length === 0 || selection.every(m => m.status === "approved")} className="bg-material-approved text-primary-foreground hover:bg-material-approved/90" onClick={() => decide(selection.map(m => m.id), "approved")}>Duyệt</Button></>}
         </div>
       </div>
       <div className="flex min-w-0 flex-col md:flex-row">
-        {sidebar && <aside aria-label="Bộ lọc học liệu" className="w-full shrink-0 space-y-5 border-b border-border p-4 text-[13px] md:w-48 md:border-r md:border-b-0">
+        {sidebar && <aside aria-label="Bộ lọc học liệu" className="w-full shrink-0 space-y-6 border-b border-border p-4 text-[13px] md:w-56 md:border-r md:border-b-0">
           {materialTabs(requireApproval).length > 0 && <details open><summary className="flex cursor-pointer list-none items-center justify-between font-semibold">Lọc theo trạng thái<ChevronUp className="size-4" /></summary>
             <div className="mt-3 space-y-3" role="radiogroup" aria-label="Trạng thái học liệu">{materialTabs(requireApproval).map(t => <label key={t.key} className={`flex cursor-pointer items-center gap-2 ${STATUS_TAG[t.key].cls}`}>
               <input type="radio" name="material-status" checked={tab === t.key} onChange={() => update({ status: t.key })} className="size-4 accent-(--material-action)" />
@@ -132,7 +132,7 @@ function DepartmentMaterials() {
               </TableHead>)}
               {requireApproval && <TableHead className="sticky right-0 w-40 bg-material-table-head"><span className="sr-only">Thao tác</span></TableHead>}
             </TableRow></TableHeader>
-            <TableBody>{rows.map(m => <TableRow key={m.id} data-state={selected.includes(m.id) ? "selected" : undefined} className="h-24 even:bg-muted/20">
+            <TableBody>{rows.map(m => <TableRow key={m.id} data-state={selected.includes(m.id) ? "selected" : undefined} className="h-20 even:bg-muted/20">
               <TableCell className="px-4"><Checkbox aria-label={`Chọn ${m.name}`} checked={selected.includes(m.id)} onCheckedChange={v => toggle(m.id, v === true)} /></TableCell>
               {visible("name") && <TableCell><div className="flex items-center gap-3"><span className="flex size-12 shrink-0 items-center justify-center rounded border border-border bg-muted/40 text-material-action"><FileText className="size-6" /></span><button className="text-left font-medium leading-snug hover:text-material-action hover:underline" onClick={() => setDetail(m)}>{m.name}</button></div></TableCell>}
               {visible("subject") && <TableCell>{m.subject}</TableCell>}{visible("grade") && <TableCell className="whitespace-nowrap">{m.grade}</TableCell>}
@@ -142,7 +142,7 @@ function DepartmentMaterials() {
               {visible("type") && <TableCell>{m.type}</TableCell>}
               {requireApproval && <TableCell className="sticky right-0 bg-card"><div className="flex justify-end gap-1.5">
                 {m.status !== "rejected" && <Button size="sm" className="bg-material-reject text-primary-foreground hover:bg-material-reject/90" onClick={() => decide([m.id], "rejected")}>Từ chối</Button>}
-                {m.status !== "approved" && <Button size="sm" className="bg-material-action text-primary-foreground hover:bg-material-action/90" onClick={() => decide([m.id], "approved")}>Duyệt</Button>}
+                {m.status !== "approved" && <Button size="sm" className="bg-material-approved text-primary-foreground hover:bg-material-approved/90" onClick={() => decide([m.id], "approved")}>Duyệt</Button>}
               </div></TableCell>}
             </TableRow>)}{rows.length === 0 && <TableRow><TableCell colSpan={COLUMNS.filter(c => visible(c.key)).length + (requireApproval ? 2 : 1)} className="py-16 text-center text-muted-foreground">Không có học liệu phù hợp</TableCell></TableRow>}</TableBody>
           </Table>
