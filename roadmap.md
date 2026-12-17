@@ -114,3 +114,7 @@ Scope: this project remains a mockup. Exam data and account selection are in-mem
 - [x] Replace the overview with the requested global filters, six KPIs and analysis charts.
 - [x] Add unit ranking/zero-activity tabs, review queue and trending resources using consistent mock data.
 - [x] Verify filter calculations, moderation updates and the dashboard in the browser.
+
+# Sở material management reference layout
+- [x] Match toolbar, left filters and selectable material table to the supplied reference.
+- [x] Preserve approval configuration and actions; verify filters and selection in the browser.
