@@ -3,30 +3,17 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { Search } from "lucide-react";
 import { AppShell } from "@/components/AppShell";
 import { Input } from "@/components/ui/input";
+import { DepartmentExamsPage } from "@/components/exams/DepartmentExamsPage";
+import type { DepartmentExamFilter, DepartmentExamKind } from "@/lib/department-exams";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 
 type Section = { title: string; subtitle: string; search: string; columns: string[]; rows: string[][] };
+const EXAM_LISTS: Record<string, { kind: DepartmentExamKind; title: string; subtitle: string }> = {
+  "chinh-thuc": { kind: "official", title: "Kỳ thi chính thức", subtitle: "Các kỳ thi chính thức do Sở tổ chức cho các trường" },
+  "on-tap": { kind: "practice", title: "Kỳ thi ôn tập", subtitle: "Các kỳ thi ôn tập do Sở mở cho học sinh luyện tập" },
+};
+const SEARCH_KEYS = ["q", "grade", "subject", "chapter", "from", "to", "status"];
 const SECTIONS: Record<string, Section> = {
-  "chinh-thuc": {
-    title: "Kỳ thi chính thức", subtitle: "Các kỳ thi chính thức do Sở tổ chức cho các trường", search: "Tìm tên kỳ thi",
-    columns: ["Tên kỳ thi", "Khối", "Môn", "Thời gian", "Số trường tham gia", "Số thí sinh", "Trạng thái"],
-    rows: [
-      ["Khảo sát chất lượng lớp 9 – Đợt 1", "Khối 9", "Toán, Ngữ văn, Tiếng Anh", "12/10/2026 – 13/10/2026", "652", "118.420", "Sắp diễn ra"],
-      ["Khảo sát chất lượng lớp 12 – Đợt 1", "Khối 12", "Toán, Ngữ văn, Tiếng Anh", "20/09/2026 – 21/09/2026", "177", "96.305", "Đã kết thúc"],
-      ["Kiểm tra định kỳ cuối kỳ I lớp 5", "Khối 5", "Toán, Tiếng Việt", "22/12/2026", "560", "142.870", "Sắp diễn ra"],
-      ["Thi học sinh giỏi cấp Thành phố lớp 9", "Khối 9", "9 môn", "08/01/2027", "480", "5.214", "Sắp diễn ra"],
-    ],
-  },
-  "on-tap": {
-    title: "Kỳ thi ôn tập", subtitle: "Các kỳ thi ôn tập do Sở mở cho học sinh luyện tập", search: "Tìm tên kỳ thi",
-    columns: ["Tên kỳ thi", "Khối", "Môn", "Thời gian mở", "Số trường tham gia", "Lượt làm bài", "Trạng thái"],
-    rows: [
-      ["Ôn tập tuyển sinh vào lớp 10 – Toán", "Khối 9", "Toán", "01/09/2026 – 31/05/2027", "640", "286.140", "Đang diễn ra"],
-      ["Ôn tập tuyển sinh vào lớp 10 – Ngữ văn", "Khối 9", "Ngữ văn", "01/09/2026 – 31/05/2027", "638", "214.905", "Đang diễn ra"],
-      ["Ôn tập tốt nghiệp THPT – Tiếng Anh", "Khối 12", "Tiếng Anh", "15/09/2026 – 15/06/2027", "175", "173.520", "Đang diễn ra"],
-      ["Ôn tập cuối kỳ I lớp 5", "Khối 5", "Toán, Tiếng Việt", "01/12/2026 – 20/12/2026", "552", "0", "Sắp diễn ra"],
-    ],
-  },
   "de-thi": {
     title: "Đề thi", subtitle: "Đề thi dùng cho các kỳ thi cấp Sở", search: "Tìm tên đề thi",
     columns: ["Tên đề thi", "Khối", "Môn", "Số câu", "Thời lượng", "Người tạo", "Ngày tạo"],
@@ -51,9 +38,12 @@ const SECTIONS: Record<string, Section> = {
 };
 
 export const Route = createFileRoute("/so/ky-thi/$section")({
+  validateSearch: (search: Record<string, unknown>): DepartmentExamFilter => Object.fromEntries(Object.entries(search).filter(([key, value]) =>
+    SEARCH_KEYS.includes(key) && typeof value === "string" && value !== "")),
   head: ({ params }) => {
-    const title = `${SECTIONS[params.section]?.title ?? "Kỳ thi"} cấp Sở | QLMS`;
-    const description = SECTIONS[params.section]?.subtitle ?? "Kỳ thi cấp Sở";
+    const meta = EXAM_LISTS[params.section] ?? SECTIONS[params.section];
+    const title = `${meta?.title ?? "Kỳ thi"} cấp Sở | QLMS`;
+    const description = meta?.subtitle ?? "Kỳ thi cấp Sở";
     return {
       meta: [
         { title }, { name: "description", content: description },
@@ -65,16 +55,12 @@ export const Route = createFileRoute("/so/ky-thi/$section")({
   component: DepartmentExamSection,
 });
 
-const STATUS_CLS: Record<string, string> = {
-  "Sắp diễn ra": "bg-exam-warning-tint text-exam-warning",
-  "Đang diễn ra": "bg-exam-tint text-exam-primary",
-  "Đã kết thúc": "bg-exam-success-tint text-exam-success",
-};
-
 function DepartmentExamSection() {
   const { section } = Route.useParams();
   const [query, setQuery] = useState("");
   const config = SECTIONS[section];
+  const list = EXAM_LISTS[section];
+  if (list) return <AppShell><DepartmentExamsPage key={list.kind} {...list} /></AppShell>;
   if (!config) {
     return (
       <AppShell role="department">
@@ -108,7 +94,7 @@ function DepartmentExamSection() {
                   <TableCell>{i + 1}</TableCell>
                   {r.map((cell, j) => (
                     <TableCell key={j} className={j === 0 ? "font-medium text-slate-800" : ""}>
-                      {STATUS_CLS[cell] ? <span className={`inline-flex rounded px-2 py-0.5 text-xs font-semibold ${STATUS_CLS[cell]}`}>{cell}</span> : cell}
+                      {cell}
                     </TableCell>
                   ))}
                 </TableRow>

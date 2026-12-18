@@ -184,7 +184,14 @@ const PRINCIPAL_NAV: NavItem[] = [
 
 const DEPARTMENT_NAV: NavItem[] = [
   { icon: Home, label: "Trang chủ", to: "/so" },
-  { icon: Library, label: "Quản lý\nhọc liệu", to: "/so/hoc-lieu" },
+  {
+    icon: Library,
+    label: "Học liệu\nsố",
+    submenu: [
+      { icon: Library, label: "Kho học liệu", to: "/so/kho-hoc-lieu" },
+      { icon: FileCheck2, label: "Quản lý học liệu", to: "/so/hoc-lieu" },
+    ],
+  },
   {
     icon: FolderKanban,
     label: "Kỳ thi\ncấp Sở",
@@ -243,7 +250,7 @@ function DepartmentSidebar() {
               </Link>
             );
           }
-          const childActive = it.submenu.some((s) => s.to === pathname);
+          const childActive = it.submenu.some((s) => s.to === pathname) || (label === "Kỳ thi cấp Sở" && pathname.startsWith("/so/ky-thi/"));
           const open = toggled[label] ?? childActive;
           return (
             <div key={label}>
@@ -503,7 +510,7 @@ export function AppShell({ children, role: roleProp, schoolYear, onSchoolYearCha
         <TopBar role={role} {...(schoolYear ? { schoolYear } : {})} {...(onSchoolYearChange ? { onSchoolYearChange } : {})} />
         <main className="flex-1 p-4 space-y-4 overflow-y-auto">{children}</main>
       </div>
-      {role === "department" && <Toaster />}
+      {role === "department" && <Toaster position="top-right" />}
     </div>
   );
 }

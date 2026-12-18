@@ -126,3 +126,8 @@ Scope: this project remains a mockup. Exam data and account selection are in-mem
 # Sở menu bar and account pages
 - [x] Wide Sở sidebar with icons, full labels and indented sub-items.
 - [x] Quản lý tài khoản sub-pages: Tài khoản nhân sự, Đồng bộ CSDL, Nhật ký hoạt động.
+
+# Sở: Học liệu số menu and exam list actions
+- [x] Group Kho học liệu (new page) and Quản lý học liệu under the Học liệu số menu.
+- [x] Kỳ thi chính thức / ôn tập: Duyệt, Bỏ duyệt, Tạo kỳ thi and a right-side Bộ lọc panel (Khối, Môn, Chương, Thời gian tổ chức, Trạng thái; Đặt lại / Tìm kiếm).
+- [x] Tạo kỳ thi reuses the existing flows: 4 steps with ca thi for chính thức, 3 steps for ôn tập.

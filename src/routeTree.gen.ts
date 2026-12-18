@@ -56,6 +56,7 @@ import { Route as LopTrucTuyenLiveIdRouteImport } from './routes/lop-truc-tuyen.
 import { Route as SoIndexRouteImport } from './routes/so.index'
 import { Route as SoCauHinhRouteImport } from './routes/so.cau-hinh'
 import { Route as SoHocLieuRouteImport } from './routes/so.hoc-lieu'
+import { Route as SoKhoHocLieuRouteImport } from './routes/so.kho-hoc-lieu'
 import { Route as ThongKeChuyenDiemRouteImport } from './routes/thong-ke_.chuyen-diem'
 import { Route as Char91DotmcpChar93InvokeToolToolRouteImport } from './routes/[.mcp]/invoke-tool/$tool'
 import { Route as GiaoBaiTapTaoMoiBaiTapDocRouteImport } from './routes/giao-bai-tap.tao-moi.bai-tap-doc'
@@ -85,6 +86,7 @@ import { Route as HocLieuBanQuyenTaoMoiModeRouteImport } from './routes/hoc-lieu
 import { Route as HocLieuMaTranMatrixIdChiTietRouteImport } from './routes/hoc-lieu.ma-tran.$matrixId.chi-tiet'
 import { Route as HocLieuMaTranMatrixIdSinhDeRouteImport } from './routes/hoc-lieu.ma-tran.$matrixId.sinh-de'
 import { Route as LopHocSoClassIdHocLieuMaterialIdRouteImport } from './routes/lop-hoc-so.$classId.hoc-lieu.$materialId'
+import { Route as SoKyThiTaoMoiKindRouteImport } from './routes/so.ky-thi.tao-moi.$kind'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -324,6 +326,11 @@ const SoHocLieuRoute = SoHocLieuRouteImport.update({
   path: '/so/hoc-lieu',
   getParentRoute: () => rootRouteImport,
 } as any)
+const SoKhoHocLieuRoute = SoKhoHocLieuRouteImport.update({
+  id: '/so/kho-hoc-lieu',
+  path: '/so/kho-hoc-lieu',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ThongKeChuyenDiemRoute = ThongKeChuyenDiemRouteImport.update({
   id: '/thong-ke_/chuyen-diem',
   path: '/thong-ke/chuyen-diem',
@@ -478,6 +485,11 @@ const LopHocSoClassIdHocLieuMaterialIdRoute =
     path: '/hoc-lieu/$materialId',
     getParentRoute: () => LopHocSoClassIdRoute,
   } as any)
+const SoKyThiTaoMoiKindRoute = SoKyThiTaoMoiKindRouteImport.update({
+  id: '/so/ky-thi/tao-moi/$kind',
+  path: '/so/ky-thi/tao-moi/$kind',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -522,6 +534,7 @@ export interface FileRoutesByFullPath {
   '/lop-truc-tuyen/$liveId': typeof LopTrucTuyenLiveIdRoute
   '/so/cau-hinh': typeof SoCauHinhRoute
   '/so/hoc-lieu': typeof SoHocLieuRoute
+  '/so/kho-hoc-lieu': typeof SoKhoHocLieuRoute
   '/thong-ke/chuyen-diem': typeof ThongKeChuyenDiemRoute
   '/giao-bai-tap/': typeof GiaoBaiTapIndexRoute
   '/hoc-sinh/': typeof HocSinhIndexRoute
@@ -556,6 +569,7 @@ export interface FileRoutesByFullPath {
   '/hoc-lieu/ma-tran/$matrixId/chi-tiet': typeof HocLieuMaTranMatrixIdChiTietRoute
   '/hoc-lieu/ma-tran/$matrixId/sinh-de': typeof HocLieuMaTranMatrixIdSinhDeRoute
   '/lop-hoc-so/$classId/hoc-lieu/$materialId': typeof LopHocSoClassIdHocLieuMaterialIdRoute
+  '/so/ky-thi/tao-moi/$kind': typeof SoKyThiTaoMoiKindRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -595,6 +609,7 @@ export interface FileRoutesByTo {
   '/lop-truc-tuyen/$liveId': typeof LopTrucTuyenLiveIdRoute
   '/so/cau-hinh': typeof SoCauHinhRoute
   '/so/hoc-lieu': typeof SoHocLieuRoute
+  '/so/kho-hoc-lieu': typeof SoKhoHocLieuRoute
   '/thong-ke/chuyen-diem': typeof ThongKeChuyenDiemRoute
   '/giao-bai-tap': typeof GiaoBaiTapIndexRoute
   '/hoc-sinh': typeof HocSinhIndexRoute
@@ -629,6 +644,7 @@ export interface FileRoutesByTo {
   '/hoc-lieu/ma-tran/$matrixId/chi-tiet': typeof HocLieuMaTranMatrixIdChiTietRoute
   '/hoc-lieu/ma-tran/$matrixId/sinh-de': typeof HocLieuMaTranMatrixIdSinhDeRoute
   '/lop-hoc-so/$classId/hoc-lieu/$materialId': typeof LopHocSoClassIdHocLieuMaterialIdRoute
+  '/so/ky-thi/tao-moi/$kind': typeof SoKyThiTaoMoiKindRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -674,6 +690,7 @@ export interface FileRoutesById {
   '/lop-truc-tuyen/$liveId': typeof LopTrucTuyenLiveIdRoute
   '/so/cau-hinh': typeof SoCauHinhRoute
   '/so/hoc-lieu': typeof SoHocLieuRoute
+  '/so/kho-hoc-lieu': typeof SoKhoHocLieuRoute
   '/thong-ke_/chuyen-diem': typeof ThongKeChuyenDiemRoute
   '/giao-bai-tap/': typeof GiaoBaiTapIndexRoute
   '/hoc-sinh/': typeof HocSinhIndexRoute
@@ -708,6 +725,7 @@ export interface FileRoutesById {
   '/hoc-lieu/ma-tran/$matrixId/chi-tiet': typeof HocLieuMaTranMatrixIdChiTietRoute
   '/hoc-lieu/ma-tran/$matrixId/sinh-de': typeof HocLieuMaTranMatrixIdSinhDeRoute
   '/lop-hoc-so/$classId/hoc-lieu/$materialId': typeof LopHocSoClassIdHocLieuMaterialIdRoute
+  '/so/ky-thi/tao-moi/$kind': typeof SoKyThiTaoMoiKindRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -754,6 +772,7 @@ export interface FileRouteTypes {
     | '/lop-truc-tuyen/$liveId'
     | '/so/cau-hinh'
     | '/so/hoc-lieu'
+    | '/so/kho-hoc-lieu'
     | '/thong-ke/chuyen-diem'
     | '/giao-bai-tap/'
     | '/hoc-sinh/'
@@ -788,6 +807,7 @@ export interface FileRouteTypes {
     | '/hoc-lieu/ma-tran/$matrixId/chi-tiet'
     | '/hoc-lieu/ma-tran/$matrixId/sinh-de'
     | '/lop-hoc-so/$classId/hoc-lieu/$materialId'
+    | '/so/ky-thi/tao-moi/$kind'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -827,6 +847,7 @@ export interface FileRouteTypes {
     | '/lop-truc-tuyen/$liveId'
     | '/so/cau-hinh'
     | '/so/hoc-lieu'
+    | '/so/kho-hoc-lieu'
     | '/thong-ke/chuyen-diem'
     | '/giao-bai-tap'
     | '/hoc-sinh'
@@ -861,6 +882,7 @@ export interface FileRouteTypes {
     | '/hoc-lieu/ma-tran/$matrixId/chi-tiet'
     | '/hoc-lieu/ma-tran/$matrixId/sinh-de'
     | '/lop-hoc-so/$classId/hoc-lieu/$materialId'
+    | '/so/ky-thi/tao-moi/$kind'
   id:
     | '__root__'
     | '/'
@@ -905,6 +927,7 @@ export interface FileRouteTypes {
     | '/lop-truc-tuyen/$liveId'
     | '/so/cau-hinh'
     | '/so/hoc-lieu'
+    | '/so/kho-hoc-lieu'
     | '/thong-ke_/chuyen-diem'
     | '/giao-bai-tap/'
     | '/hoc-sinh/'
@@ -939,6 +962,7 @@ export interface FileRouteTypes {
     | '/hoc-lieu/ma-tran/$matrixId/chi-tiet'
     | '/hoc-lieu/ma-tran/$matrixId/sinh-de'
     | '/lop-hoc-so/$classId/hoc-lieu/$materialId'
+    | '/so/ky-thi/tao-moi/$kind'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -972,6 +996,7 @@ export interface RootRouteChildren {
   KyThiOnTapRoute: typeof KyThiOnTapRoute
   SoCauHinhRoute: typeof SoCauHinhRoute
   SoHocLieuRoute: typeof SoHocLieuRoute
+  SoKhoHocLieuRoute: typeof SoKhoHocLieuRoute
   ThongKeChuyenDiemRoute: typeof ThongKeChuyenDiemRoute
   SoIndexRoute: typeof SoIndexRoute
   Char91DotmcpChar93InvokeToolToolRoute: typeof Char91DotmcpChar93InvokeToolToolRoute
@@ -994,6 +1019,7 @@ export interface RootRouteChildren {
   HocLieuBanQuyenTaoMoiModeRoute: typeof HocLieuBanQuyenTaoMoiModeRoute
   HocLieuMaTranMatrixIdChiTietRoute: typeof HocLieuMaTranMatrixIdChiTietRoute
   HocLieuMaTranMatrixIdSinhDeRoute: typeof HocLieuMaTranMatrixIdSinhDeRoute
+  SoKyThiTaoMoiKindRoute: typeof SoKyThiTaoMoiKindRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -1327,6 +1353,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof SoHocLieuRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/so/kho-hoc-lieu': {
+      id: '/so/kho-hoc-lieu'
+      path: '/so/kho-hoc-lieu'
+      fullPath: '/so/kho-hoc-lieu'
+      preLoaderRoute: typeof SoKhoHocLieuRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/thong-ke_/chuyen-diem': {
       id: '/thong-ke_/chuyen-diem'
       path: '/thong-ke/chuyen-diem'
@@ -1530,6 +1563,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof LopHocSoClassIdHocLieuMaterialIdRouteImport
       parentRoute: typeof LopHocSoClassIdRoute
     }
+    '/so/ky-thi/tao-moi/$kind': {
+      id: '/so/ky-thi/tao-moi/$kind'
+      path: '/so/ky-thi/tao-moi/$kind'
+      fullPath: '/so/ky-thi/tao-moi/$kind'
+      preLoaderRoute: typeof SoKyThiTaoMoiKindRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
@@ -1672,6 +1712,7 @@ const rootRouteChildren: RootRouteChildren = {
   KyThiOnTapRoute: KyThiOnTapRoute,
   SoCauHinhRoute: SoCauHinhRoute,
   SoHocLieuRoute: SoHocLieuRoute,
+  SoKhoHocLieuRoute: SoKhoHocLieuRoute,
   ThongKeChuyenDiemRoute: ThongKeChuyenDiemRoute,
   SoIndexRoute: SoIndexRoute,
   Char91DotmcpChar93InvokeToolToolRoute: Char91DotmcpChar93InvokeToolToolRoute,
@@ -1694,6 +1735,7 @@ const rootRouteChildren: RootRouteChildren = {
   HocLieuBanQuyenTaoMoiModeRoute: HocLieuBanQuyenTaoMoiModeRoute,
   HocLieuMaTranMatrixIdChiTietRoute: HocLieuMaTranMatrixIdChiTietRoute,
   HocLieuMaTranMatrixIdSinhDeRoute: HocLieuMaTranMatrixIdSinhDeRoute,
+  SoKyThiTaoMoiKindRoute: SoKyThiTaoMoiKindRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

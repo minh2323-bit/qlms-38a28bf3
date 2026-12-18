@@ -1,5 +1,5 @@
 import { useMemo, useState } from "react";
-import { createFileRoute, useNavigate, useParams } from "@tanstack/react-router";
+import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { AppShell } from "@/components/AppShell";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -27,6 +27,10 @@ import { GRADES, SUBJECTS } from "@/lib/shared-exam-bank";
 import { getSession, getPermutedPaper } from "@/lib/exam-sessions";
 import { getKnowledgeTree } from "@/lib/knowledge-tree";
 import { OfficialExamWizard } from "@/components/exams/OfficialExamWizard";
+
+export type PracticeExamDraft = { name: string; grade: string; subject: string; chapter: string; startAt: string; endAt: string; candidates: number };
+/** Lets the Sở account reuse this flow: the caller stores the exam and decides where to return. */
+export type PracticeDepartmentFlow = { onExit: () => void; onSave: (exam: PracticeExamDraft) => void };
 import { OfficialExamDetail } from "@/components/exams/OfficialExamDetail";
 
 
@@ -51,7 +55,7 @@ export const Route = createFileRoute("/ky-thi/tao-moi/$kind")({
 function ExamFlowPage() {
   const { kind } = Route.useParams();
   const { examId, mode } = Route.useSearch();
-  if (kind !== "chinh-thuc") return <Page />;
+  if (kind !== "chinh-thuc") return <ExamSessionFlow kind={kind} {...(examId ? { examId } : {})} {...(mode ? { viewMode: mode } : {})} />;
   return <AppShell>{mode === "view" && examId
     ? <OfficialExamDetail key={examId} examId={examId} />
     : <OfficialExamWizard key={examId ?? "new"} examId={examId} />}</AppShell>;
@@ -155,9 +159,9 @@ const fmtDT = (v: string) => {
   return `${dd}/${m}/${y} ${t ?? ""}`.trim();
 };
 
-function Page() {
-  const { kind } = useParams({ from: "/ky-thi/tao-moi/$kind" });
-  const { examId, mode: viewMode } = Route.useSearch();
+export function ExamSessionFlow({ kind, examId, viewMode, department }: {
+  kind: string; examId?: string; viewMode?: "edit" | "view"; department?: PracticeDepartmentFlow;
+}) {
   const navigate = useNavigate();
   const existing = examId ? getSession(examId) : undefined;
   /** Chỉ được sửa khi bấm nút Sửa và kỳ thi chưa bắt đầu */
@@ -169,6 +173,7 @@ function Page() {
     : isPractice ? "Thêm mới kỳ thi ôn tập" : "Thêm mới kỳ thi chính thức";
 
   const [step, setStep] = useState(1);
+  const exit = () => { if (department) department.onExit(); else void navigate({ to: backTo }); };
 
   /* ---------- Bước 1 ---------- */
   const [name, setName] = useState(existing?.name ?? "");
@@ -359,6 +364,11 @@ function Page() {
 
 
   const canGo = (n: number) => n === 1 || canNext1;
+  const finish = () => {
+    department?.onSave({ name, grade, subject, chapter, startAt, endAt, candidates: candidates.length });
+    toast.success(department ? "Đã tạo kỳ thi, chờ duyệt." : "Đã tạo kỳ thi.");
+    exit();
+  };
   const roCls = readOnly
     ? "[&_input]:pointer-events-none [&_textarea]:pointer-events-none [&_[role=combobox]]:pointer-events-none [&_[role=switch]]:pointer-events-none [&_[role=radiogroup]]:pointer-events-none"
     : "";
@@ -367,7 +377,7 @@ function Page() {
     <AppShell>
       <section className={`bg-white rounded-2xl border shadow-sm ${roCls}`}>
         <div className="px-6 py-4 border-b flex items-center gap-3">
-          <Button variant="ghost" size="icon" onClick={() => navigate({ to: backTo })}>
+          <Button variant="ghost" size="icon" onClick={exit}>
             <ChevronLeft className="h-5 w-5" />
           </Button>
           <div className="flex-1">
@@ -375,7 +385,7 @@ function Page() {
             <p className="text-sm text-slate-500 mt-0.5">
               {readOnly
                 ? "Chế độ xem – kỳ thi đã bắt đầu hoặc đang mở ở chế độ xem, không thể chỉnh sửa."
-                : `Kỳ thi cấp Trường – hoàn thành ${STEPS.length} bước để phát hành kỳ thi.`}
+                : `Kỳ thi cấp ${department ? "Sở" : "Trường"} – hoàn thành ${STEPS.length} bước để phát hành kỳ thi.`}
             </p>
           </div>
 
@@ -565,7 +575,7 @@ function Page() {
               </div>
             </div>
             <div className="flex justify-between">
-              <Button variant="outline" onClick={() => navigate({ to: backTo })}>Đóng</Button>
+              <Button variant="outline" onClick={exit}>Đóng</Button>
               <Button className="bg-indigo-700 hover:bg-indigo-800" disabled={!canNext1} onClick={() => setStep(2)}>
 
                 Tiếp theo
@@ -727,7 +737,7 @@ function Page() {
             <div className="flex justify-between">
               <div className="flex gap-2">
                 <Button variant="outline" onClick={() => setStep(1)}>Quay lại</Button>
-                <Button variant="outline" onClick={() => navigate({ to: backTo })}>Đóng</Button>
+                <Button variant="outline" onClick={exit}>Đóng</Button>
               </div>
               <Button className="bg-indigo-700 hover:bg-indigo-800" onClick={() => setStep(3)}>Tiếp theo</Button>
 
@@ -830,11 +840,11 @@ function Page() {
             <div className="flex justify-between">
               <div className="flex gap-2">
                 <Button variant="outline" onClick={() => setStep(2)}>Quay lại</Button>
-                <Button variant="outline" onClick={() => navigate({ to: backTo })}>Đóng</Button>
+                <Button variant="outline" onClick={exit}>Đóng</Button>
               </div>
               {isPractice ? (
                 <Button className="bg-indigo-700 hover:bg-indigo-800"
-                  onClick={() => { toast.success("Đã tạo kỳ thi."); navigate({ to: backTo }); }}>
+                  onClick={finish}>
                   Hoàn tất
                 </Button>
               ) : (
@@ -940,11 +950,11 @@ function Page() {
             <div className="flex justify-between">
               <div className="flex gap-2">
                 <Button variant="outline" onClick={() => setStep(3)}>Quay lại</Button>
-                <Button variant="outline" onClick={() => navigate({ to: backTo })}>Đóng</Button>
+                <Button variant="outline" onClick={exit}>Đóng</Button>
               </div>
 
               <Button className="bg-indigo-700 hover:bg-indigo-800"
-                onClick={() => { toast.success("Đã tạo kỳ thi."); navigate({ to: backTo }); }}>
+                onClick={finish}>
                 Hoàn tất
               </Button>
             </div>
