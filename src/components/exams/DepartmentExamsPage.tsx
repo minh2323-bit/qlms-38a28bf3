@@ -11,18 +11,17 @@ import { Sheet, SheetContent, SheetFooter, SheetHeader, SheetTitle } from "@/com
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import {
   APPROVAL_LABEL, examProgress, filterDepartmentExams, setDepartmentExamApproval, useDepartmentExams,
-  type DepartmentExamApproval, type DepartmentExamFilter, type DepartmentExamKind, type DepartmentExamProgress,
+  type DepartmentExamApproval, type DepartmentExamFilter, type DepartmentExamKind,
 } from "@/lib/department-exams";
 
 const route = getRouteApi("/so/ky-thi/$section");
 type Draft = Omit<DepartmentExamFilter, "q">;
 const FIELDS = ["grade", "subject", "chapter", "from", "to", "status"] as const;
 
-const PROGRESS_CLS: Record<DepartmentExamProgress, string> = {
-  "Sắp diễn ra": "bg-exam-warning-tint text-exam-warning",
-  "Đang diễn ra": "bg-exam-tint text-exam-primary",
-  "Đã kết thúc": "bg-muted text-muted-foreground",
-};
+const NUMBERS = [
+  { key: "participants", label: "Thí sinh" }, { key: "originalPapers", label: "Đề thi gốc" }, { key: "shuffledPapers", label: "Đề hoán vị" },
+  { key: "graders", label: "Người chấm" }, { key: "proctors", label: "Người giám sát" },
+] as const;
 const APPROVAL_CLS: Record<DepartmentExamApproval, string> = {
   approved: "bg-exam-success-tint text-exam-success",
   pending: "bg-exam-warning-tint text-exam-warning",
@@ -99,14 +98,14 @@ export function DepartmentExamsPage({ kind, title, subtitle }: { kind: Departmen
           <Button variant="outline" onClick={() => { setDraft(pick(search)); setOpen(true); }}>
             <Filter />Bộ lọc{applied > 0 && <span className="rounded-full bg-primary px-1.5 text-[11px] font-semibold text-primary-foreground">{applied}</span>}
           </Button>
-          <div className="ml-auto flex flex-wrap gap-2">
-            <Button className="bg-material-approved text-primary-foreground hover:bg-material-approved/90" onClick={() => decide("approved")}><Check />Duyệt</Button>
+          <div className="ml-auto flex flex-wrap items-center gap-2">
             <Button variant="outline" className="border-material-reject text-material-reject hover:bg-material-reject/10 hover:text-material-reject" onClick={() => decide("pending")}><Undo2 />Bỏ duyệt</Button>
-            <Button asChild><Link to="/so/ky-thi/tao-moi/$kind" params={{ kind: kind === "official" ? "chinh-thuc" : "on-tap" }}><Plus />Tạo kỳ thi</Link></Button>
+            <Button className="bg-material-approved text-primary-foreground hover:bg-material-approved/90" onClick={() => decide("approved")}><Check />Duyệt</Button>
+            <Button asChild className="ml-2"><Link to="/so/ky-thi/tao-moi/$kind" params={{ kind: kind === "official" ? "chinh-thuc" : "on-tap" }}><Plus />Tạo kỳ thi</Link></Button>
           </div>
         </div>
         <div className="overflow-x-auto">
-          <Table className="min-w-[1080px]">
+          <Table className="min-w-[1160px]">
             <TableHeader>
               <TableRow>
                 <TableHead className="w-10">
@@ -115,38 +114,40 @@ export function DepartmentExamsPage({ kind, title, subtitle }: { kind: Departmen
                     onCheckedChange={(v) => setSelected(v ? rows.map((e) => e.id) : [])}
                   />
                 </TableHead>
-                <TableHead className="w-12">STT</TableHead>
-                <TableHead>Tên kỳ thi</TableHead><TableHead>Khối</TableHead><TableHead>Môn</TableHead><TableHead>Chương</TableHead>
-                <TableHead>Thời gian tổ chức</TableHead><TableHead className="text-right">Số trường tham gia</TableHead>
-                <TableHead className="text-right">{kind === "official" ? "Số thí sinh" : "Lượt làm bài"}</TableHead>
-                <TableHead>Tiến độ</TableHead><TableHead>Trạng thái</TableHead>
+                <TableHead className="w-12 text-center">STT</TableHead>
+                <TableHead>Tên kỳ thi</TableHead><TableHead>Trạng thái</TableHead><TableHead>Thời gian tổ chức</TableHead>
+                <TableHead>Chương</TableHead><TableHead className="text-center">Số trường tham gia</TableHead>
+                {NUMBERS.map((c) => <TableHead key={c.key} className="text-center">{c.label}</TableHead>)}
               </TableRow>
             </TableHeader>
             <TableBody>
-              {rows.map((e, i) => {
-                const progress = examProgress(e);
-                return (
-                  <TableRow key={e.id} data-state={selected.includes(e.id) ? "selected" : undefined}>
-                    <TableCell>
-                      <Checkbox
-                        aria-label={`Chọn ${e.name}`} checked={selected.includes(e.id)}
-                        onCheckedChange={(v) => setSelected((prev) => (v ? [...prev, e.id] : prev.filter((id) => id !== e.id)))}
-                      />
-                    </TableCell>
-                    <TableCell>{i + 1}</TableCell>
-                    <TableCell className="font-medium">{e.name}</TableCell>
-                    <TableCell className="whitespace-nowrap">Khối {e.grade}</TableCell>
-                    <TableCell>{e.subjects.join(", ")}</TableCell>
-                    <TableCell>{e.chapter || "—"}</TableCell>
-                    <TableCell className="whitespace-nowrap">{e.start ? (e.end && e.end !== e.start ? `${day(e.start)} – ${day(e.end)}` : day(e.start)) : "—"}</TableCell>
-                    <TableCell className="text-right">{count(e.schools)}</TableCell>
-                    <TableCell className="text-right">{count(e.participants)}</TableCell>
-                    <TableCell><span className={`inline-flex whitespace-nowrap rounded px-2 py-0.5 text-xs font-semibold ${PROGRESS_CLS[progress]}`}>{progress}</span></TableCell>
-                    <TableCell><span className={`inline-flex whitespace-nowrap rounded px-2 py-0.5 text-xs font-semibold ${APPROVAL_CLS[e.approval]}`}>{APPROVAL_LABEL[e.approval]}</span></TableCell>
-                  </TableRow>
-                );
-              })}
-              {rows.length === 0 && <TableRow><TableCell colSpan={11} className="py-10 text-center text-muted-foreground">Không có kỳ thi phù hợp</TableCell></TableRow>}
+              {rows.map((e, i) => (
+                <TableRow key={e.id} data-state={selected.includes(e.id) ? "selected" : undefined}>
+                  <TableCell>
+                    <Checkbox
+                      aria-label={`Chọn ${e.name}`} checked={selected.includes(e.id)}
+                      onCheckedChange={(v) => setSelected((prev) => (v ? [...prev, e.id] : prev.filter((id) => id !== e.id)))}
+                    />
+                  </TableCell>
+                  <TableCell className="text-center">{i + 1}</TableCell>
+                  <TableCell>
+                    <p className="font-semibold text-exam-primary">{e.name}</p>
+                    <p className="mt-0.5 text-xs text-muted-foreground">Khối {e.grade} · {e.subjects.join(", ")}</p>
+                  </TableCell>
+                  <TableCell className="whitespace-nowrap">
+                    <span className={`inline-flex rounded-full px-2 py-0.5 text-xs font-semibold ${APPROVAL_CLS[e.approval]}`}>{APPROVAL_LABEL[e.approval]}</span>
+                    <p className="mt-1 text-xs text-muted-foreground">{examProgress(e)}</p>
+                  </TableCell>
+                  <TableCell className="whitespace-nowrap">
+                    <p className="font-semibold">{e.start ? day(e.start) : "—"}</p>
+                    {e.end && e.end !== e.start && <p className="mt-0.5 text-xs text-muted-foreground">đến {day(e.end)}</p>}
+                  </TableCell>
+                  <TableCell>{e.chapter || "—"}</TableCell>
+                  <TableCell className="department-table-number">{count(e.schools)}</TableCell>
+                  {NUMBERS.map((c) => <TableCell key={c.key} className="department-table-number">{count(e[c.key])}</TableCell>)}
+                </TableRow>
+              ))}
+              {rows.length === 0 && <TableRow><TableCell colSpan={12} className="py-10 text-center text-muted-foreground">Không có kỳ thi phù hợp</TableCell></TableRow>}
             </TableBody>
           </Table>
         </div>

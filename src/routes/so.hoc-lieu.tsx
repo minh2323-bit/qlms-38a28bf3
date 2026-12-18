@@ -132,7 +132,7 @@ function DepartmentMaterials() {
               </TableHead>)}
               {requireApproval && <TableHead className="sticky right-0 w-40 bg-material-table-head"><span className="sr-only">Thao tác</span></TableHead>}
             </TableRow></TableHeader>
-            <TableBody>{rows.map(m => <TableRow key={m.id} data-state={selected.includes(m.id) ? "selected" : undefined} className="h-20 even:bg-muted/20">
+            <TableBody>{rows.map(m => <TableRow key={m.id} data-state={selected.includes(m.id) ? "selected" : undefined} className="h-20">
               <TableCell className="px-4"><Checkbox aria-label={`Chọn ${m.name}`} checked={selected.includes(m.id)} onCheckedChange={v => toggle(m.id, v === true)} /></TableCell>
               {visible("name") && <TableCell><div className="flex items-center gap-3"><span className="flex size-12 shrink-0 items-center justify-center rounded border border-border bg-muted/40 text-material-action"><FileText className="size-6" /></span><button className="text-left font-medium leading-snug hover:text-material-action hover:underline" onClick={() => setDetail(m)}>{m.name}</button></div></TableCell>}
               {visible("subject") && <TableCell>{m.subject}</TableCell>}{visible("grade") && <TableCell className="whitespace-nowrap">{m.grade}</TableCell>}
@@ -140,7 +140,7 @@ function DepartmentMaterials() {
               {visible("knowledge") && <TableCell className="text-muted-foreground">—</TableCell>}
               {visible("sharedAt") && <TableCell className="whitespace-nowrap text-material-action">{m.sharedAt}</TableCell>}
               {visible("type") && <TableCell>{m.type}</TableCell>}
-              {requireApproval && <TableCell className="sticky right-0 bg-card"><div className="flex justify-end gap-1.5">
+              {requireApproval && <TableCell className="sticky right-0 bg-inherit"><div className="flex justify-end gap-1.5">
                 {m.status !== "rejected" && <Button size="sm" className="bg-material-reject text-primary-foreground hover:bg-material-reject/90" onClick={() => decide([m.id], "rejected")}>Từ chối</Button>}
                 {m.status !== "approved" && <Button size="sm" className="bg-material-approved text-primary-foreground hover:bg-material-approved/90" onClick={() => decide([m.id], "approved")}>Duyệt</Button>}
               </div></TableCell>}

@@ -3,7 +3,7 @@ import { approvalTargets, examProgress, filterDepartmentExams, type DepartmentEx
 
 const exam = (id: string, patch: Partial<DepartmentExam> = {}): DepartmentExam => ({
   id, kind: "official", name: `Kỳ thi ${id}`, grade: "9", subjects: ["Toán"], chapter: "Phân số",
-  start: "2026-10-12", end: "2026-10-13", schools: 1, participants: 1, approval: "pending", ...patch,
+  start: "2026-10-12", end: "2026-10-13", schools: 1, participants: 1, approval: "pending", originalPapers: 1, shuffledPapers: 0, graders: 0, proctors: 0, ...patch,
 });
 const EXAMS = [
   exam("a"),

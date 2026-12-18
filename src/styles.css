@@ -270,8 +270,9 @@ html { font-size: 16.75px; }
   --material-action: oklch(0.48 0.11 237);
   --material-approved: oklch(0.52 0.15 151);
   --material-reject: oklch(0.56 0.22 18);
-  --material-table-head: oklch(0.922 0.006 260);
+  --material-table-head: oklch(0.945 0.024 255);
   --department-heading: oklch(0.36 0.025 260);
+  --department-table-heading: oklch(0.27 0.06 262);
   background: var(--background);
   color: var(--foreground);
   font-family: Arial, Helvetica, sans-serif;
@@ -289,24 +290,26 @@ html { font-size: 16.75px; }
 .department-theme input:not([type="radio"]):not([type="checkbox"]),
 .department-theme select,
 .department-theme [data-slot="select-trigger"] { background: var(--card); border-radius: 4px; }
+/* One table look for every Sở page: pale blue header, column rules, zebra rows. */
 .department-theme table { font-size: 13px; }
-.department-theme thead { background: var(--material-table-head); }
-.department-theme th { color: var(--department-heading); font-weight: 600; }
+.department-theme table:not([data-plain]) thead { background: var(--material-table-head); }
+.department-theme table:not([data-plain]) thead tr { border-bottom: 1px solid var(--border); }
+.department-theme table:not([data-plain]) th { color: var(--department-table-heading); font-weight: 700; white-space: nowrap; padding: 8px 10px; border-right: 1px solid var(--border); }
+.department-theme table:not([data-plain]) td { padding: 10px; vertical-align: middle; border-right: 1px solid var(--border); }
+.department-theme table:not([data-plain]) th:last-child,
+.department-theme table:not([data-plain]) td:last-child { border-right: 0; }
+.department-theme table:not([data-plain]) tbody tr { background: var(--card); border-bottom: 1px solid var(--border); }
+.department-theme table:not([data-plain]) tbody tr:nth-child(even) { background: var(--muted); }
+.department-theme table:not([data-plain]) tbody tr:hover,
+.department-theme table:not([data-plain]) tbody tr[data-state="selected"] { background: var(--accent); }
+.department-table-number { color: var(--primary); font-weight: 600; text-align: center; }
 .department-materials { border-radius: 6px; min-height: 580px; }
 .department-toolbar { background: var(--card); }
 .department-toolbar [data-slot="button"],
 .department-toolbar [data-slot="input"],
 .department-toolbar [data-slot="select-trigger"] { min-height: 36px; border-radius: 4px; box-shadow: none; }
-.department-materials tbody tr { background: var(--card); }
-.department-materials tbody tr:nth-child(odd) { background: var(--muted); }
-.department-materials tbody tr:hover,
-.department-materials tbody tr[data-state="selected"] { background: var(--accent); }
 .department-materials td { padding-top: 12px; padding-bottom: 12px; }
 .department-materials td [data-slot="button"] { border-radius: 4px; font-size: 12px; height: 30px; }
-.department-theme .department-grid thead { background: var(--accent); }
-.department-theme .department-grid th { color: var(--primary); text-align: center; white-space: nowrap; border-right: 1px solid var(--border); }
-.department-theme .department-grid td { border-right: 1px solid var(--border); vertical-align: middle; }
-.department-theme .department-grid tbody tr:nth-child(even) { background: var(--muted); }
 .department-theme .department-grid [data-slot="button"] { border-radius: 4px; }
 @media (max-width: 767px) {
   .department-theme main { padding: 12px; }
