@@ -303,6 +303,11 @@ html { font-size: 16.75px; }
 .department-materials tbody tr[data-state="selected"] { background: var(--accent); }
 .department-materials td { padding-top: 12px; padding-bottom: 12px; }
 .department-materials td [data-slot="button"] { border-radius: 4px; font-size: 12px; height: 30px; }
+.department-theme .department-grid thead { background: var(--accent); }
+.department-theme .department-grid th { color: var(--primary); text-align: center; white-space: nowrap; border-right: 1px solid var(--border); }
+.department-theme .department-grid td { border-right: 1px solid var(--border); vertical-align: middle; }
+.department-theme .department-grid tbody tr:nth-child(even) { background: var(--muted); }
+.department-theme .department-grid [data-slot="button"] { border-radius: 4px; }
 @media (max-width: 767px) {
   .department-theme main { padding: 12px; }
   .department-theme h1 { font-size: 22px; }

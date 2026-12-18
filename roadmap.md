@@ -122,3 +122,7 @@ Scope: this project remains a mockup. Exam data and account selection are in-mem
 # Giao diện cấp Sở theo ảnh
 - [x] Đồng bộ nền xanh nhạt, khung trắng, chữ và màu thao tác theo hai ảnh mẫu.
 - [x] Kiểm tra Trang chủ và Quản lý học liệu trên trình duyệt, giữ nguyên các chức năng.
+
+# Sở menu bar and account pages
+- [x] Wide Sở sidebar with icons, full labels and indented sub-items.
+- [x] Quản lý tài khoản sub-pages: Tài khoản nhân sự, Đồng bộ CSDL, Nhật ký hoạt động.

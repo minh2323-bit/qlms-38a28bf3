@@ -14,6 +14,7 @@ import studentAvatar from "@/assets/student-avatar.jpg";
 import principalAvatar from "@/assets/principal-avatar.jpg";
 import { DatabaseZap } from "lucide-react";
 import qlmsLogo from "@/assets/qlms-logo.png";
+import { Toaster } from "@/components/ui/sonner";
 import {
   DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger, DropdownMenuLabel, DropdownMenuSeparator,
 } from "@/components/ui/dropdown-menu";
@@ -194,7 +195,15 @@ const DEPARTMENT_NAV: NavItem[] = [
       { icon: BookOpenCheck, label: "Ngân hàng câu hỏi", to: "/so/ky-thi/ngan-hang-cau-hoi" },
     ],
   },
-  { icon: UserCog, label: "Quản lý\ntài khoản", to: "/so/tai-khoan" },
+  {
+    icon: UserCog,
+    label: "Quản lý\ntài khoản",
+    submenu: [
+      { icon: UserCog, label: "Tài khoản nhân sự", to: "/so/tai-khoan/nhan-su" },
+      { icon: Database, label: "Đồng bộ CSDL", to: "/so/tai-khoan/dong-bo" },
+      { icon: ClipboardList, label: "Nhật ký hoạt động", to: "/so/tai-khoan/nhat-ky" },
+    ],
+  },
   { icon: Settings, label: "Cấu hình", to: "/so/cau-hinh" },
 ];
 
@@ -210,6 +219,65 @@ export type AppRole = "teacher" | "student" | "principal" | "homeroom" | "depart
 
 const isDepartmentPath = (pathname: string) => pathname === "/so" || pathname.startsWith("/so/");
 
+/** Sở sidebar: full labels with icons; sub-items are indented under a collapsible parent. */
+function DepartmentSidebar() {
+  const pathname = useRouterState({ select: (s) => s.location.pathname });
+  const [toggled, setToggled] = useState<Record<string, boolean>>({});
+  const itemCls = (active: boolean) =>
+    `relative flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-left text-sm transition ${
+      active ? "bg-accent font-semibold text-primary" : "text-foreground hover:bg-muted"
+    }`;
+  return (
+    <aside className="hidden w-60 shrink-0 flex-col border-r bg-card md:flex" aria-label="Menu Quản trị Sở">
+      <div className="flex h-16 items-center px-4">
+        <img src={qlmsLogo} alt="QLMS" className="h-12 w-auto object-contain" />
+      </div>
+      <nav className="flex-1 space-y-1 overflow-y-auto px-2 pb-4">
+        {DEPARTMENT_NAV.map((it) => {
+          const label = it.label.replace("\n", " ");
+          if (!it.submenu) {
+            return (
+              <Link key={label} to={it.to ?? "/so"} className={itemCls(pathname === it.to)}>
+                <it.icon className="h-5 w-5 shrink-0" />
+                <span className="min-w-0 flex-1">{label}</span>
+              </Link>
+            );
+          }
+          const childActive = it.submenu.some((s) => s.to === pathname);
+          const open = toggled[label] ?? childActive;
+          return (
+            <div key={label}>
+              <button
+                type="button"
+                aria-expanded={open}
+                onClick={() => setToggled((t) => ({ ...t, [label]: !open }))}
+                className={`${itemCls(false)} ${childActive ? "font-semibold text-primary" : ""}`}
+              >
+                <it.icon className="h-5 w-5 shrink-0" />
+                <span className="min-w-0 flex-1">{label}</span>
+                <ChevronDown className={`h-4 w-4 shrink-0 text-muted-foreground transition-transform ${open ? "" : "-rotate-90"}`} />
+              </button>
+              {open && (
+                <div className="mt-1 space-y-1">
+                  {it.submenu.map((s) => {
+                    const active = s.to === pathname;
+                    return (
+                      <Link key={s.label} to={s.to ?? "/so"} className={`${itemCls(active)} pl-11`}>
+                        {active && <span className="absolute left-6 top-1/2 h-4 w-1 -translate-y-1/2 rounded-full bg-primary" />}
+                        <span className="min-w-0 flex-1">{s.label}</span>
+                      </Link>
+                    );
+                  })}
+                </div>
+              )}
+            </div>
+          );
+        })}
+      </nav>
+    </aside>
+  );
+}
+
 export function SidebarNav({ role = "teacher" }: { role?: AppRole }) {
   const pathname = useRouterState({ select: (s) => s.location.pathname });
   const NAV = role === "student" ? STUDENT_NAV
@@ -218,7 +286,9 @@ export function SidebarNav({ role = "teacher" }: { role?: AppRole }) {
     : role === "department" ? DEPARTMENT_NAV
     : TEACHER_NAV;
   return (
-    <aside className="w-24 bg-slate-100 border-r flex flex-col items-center py-4 gap-1 shrink-0">
+    <>
+    {role === "department" && <DepartmentSidebar />}
+    <aside className={`w-24 bg-slate-100 border-r flex-col items-center py-4 gap-1 shrink-0 ${role === "department" ? "flex md:hidden" : "flex"}`}>
       <div className="w-16 h-16 flex items-center justify-center mb-1">
         <img src={qlmsLogo} alt="QLMS" className="h-full w-full object-contain" />
       </div>
@@ -265,6 +335,7 @@ export function SidebarNav({ role = "teacher" }: { role?: AppRole }) {
         );
       })}
     </aside>
+    </>
   );
 }
 
@@ -432,6 +503,7 @@ export function AppShell({ children, role: roleProp, schoolYear, onSchoolYearCha
         <TopBar role={role} {...(schoolYear ? { schoolYear } : {})} {...(onSchoolYearChange ? { onSchoolYearChange } : {})} />
         <main className="flex-1 p-4 space-y-4 overflow-y-auto">{children}</main>
       </div>
+      {role === "department" && <Toaster />}
     </div>
   );
 }
