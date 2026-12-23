@@ -290,15 +290,13 @@ html { font-size: 16.75px; }
 .department-theme input:not([type="radio"]):not([type="checkbox"]),
 .department-theme select,
 .department-theme [data-slot="select-trigger"] { background: var(--card); border-radius: 4px; }
-/* One table look for every Sở page: pale blue header, column rules, zebra rows. */
+/* One table look for every Sở page: pale blue header, borderless cells, zebra rows. */
 .department-theme table { font-size: 13px; }
 .department-theme table:not([data-plain]) thead { background: var(--material-table-head); }
-.department-theme table:not([data-plain]) thead tr { border-bottom: 1px solid var(--border); }
-.department-theme table:not([data-plain]) th { color: var(--department-table-heading); font-weight: 700; white-space: nowrap; padding: 8px 10px; border-right: 1px solid var(--border); }
-.department-theme table:not([data-plain]) td { padding: 10px; vertical-align: middle; border-right: 1px solid var(--border); }
-.department-theme table:not([data-plain]) th:last-child,
-.department-theme table:not([data-plain]) td:last-child { border-right: 0; }
-.department-theme table:not([data-plain]) tbody tr { background: var(--card); border-bottom: 1px solid var(--border); }
+.department-theme table:not([data-plain]) thead tr { border: 0; }
+.department-theme table:not([data-plain]) th { color: var(--department-table-heading); font-weight: 700; white-space: nowrap; padding: 8px 10px; border: 0; }
+.department-theme table:not([data-plain]) td { padding: 10px; vertical-align: middle; border: 0; }
+.department-theme table:not([data-plain]) tbody tr { background: var(--card); border: 0; }
 .department-theme table:not([data-plain]) tbody tr:nth-child(even) { background: var(--muted); }
 .department-theme table:not([data-plain]) tbody tr:hover,
 .department-theme table:not([data-plain]) tbody tr[data-state="selected"] { background: var(--accent); }
