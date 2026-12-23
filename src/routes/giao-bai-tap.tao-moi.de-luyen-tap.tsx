@@ -15,11 +15,13 @@ import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover
 import { Badge } from "@/components/ui/badge";
 import {
   Info, ListChecks, Users, Check, ArrowLeft, Plus, Trash2, Search,
-  Database, Upload, PenLine, ChevronDown, X, Eye, Save,
+  Database, Library, Upload, PenLine, ChevronDown, X, Eye, Save,
   CircleDot, CheckSquare, FileText, Move, TextCursorInput, Link2, ArrowUpDown,
 } from "lucide-react";
 import { toast } from "sonner";
 import { getKnowledgeTree } from "@/lib/knowledge-tree";
+import { EnetNewTag, EnetQuestionBankDialog } from "@/components/EnetQuestionBankDialog";
+import { enetAccepted, enetPlainText, type EnetQuestion } from "@/lib/enet-question-bank";
 
 type ExamSearch = {
   fromExam?: string;
@@ -81,12 +83,13 @@ const STUDENT_DB: Record<string, Student[]> = {
 };
 
 /* ---------- Types ---------- */
-type QKind = "single" | "multi" | "essay" | "short" | "drag" | "fill" | "match" | "order";
+type QKind = "single" | "multi" | "essay" | "short" | "truefalse" | "drag" | "fill" | "match" | "order";
 const Q_LABEL: Record<QKind, string> = {
   single: "Trắc nghiệm 1 đáp án",
   multi: "Trắc nghiệm nhiều đáp án",
   essay: "Tự luận",
   short: "Trả lời ngắn",
+  truefalse: "Đúng - Sai",
   drag: "Kéo thả",
   fill: "Điền khuyết",
   match: "Nối",
@@ -97,6 +100,7 @@ const Q_BADGE: Record<QKind, string> = {
   multi: "bg-violet-100 text-violet-700",
   essay: "bg-amber-100 text-amber-700",
   short: "bg-orange-100 text-orange-700",
+  truefalse: "bg-teal-100 text-teal-700",
   drag: "bg-sky-100 text-sky-700",
   fill: "bg-emerald-100 text-emerald-700",
   match: "bg-rose-100 text-rose-700",
@@ -116,6 +120,20 @@ type Question = {
   items?: string[];         // drag / fill answers
   pairs?: MatchPair[];      // match
 };
+
+/** Chuyển câu hỏi lấy từ kho EnetStudy thành câu hỏi của bài tập, mỗi câu mặc định 1 điểm. */
+function enetToQuestion(q: EnetQuestion, i: number): Question {
+  const base = { id: `enet-${q.id}-${Date.now()}-${i}`, text: enetPlainText(q), score: 1 };
+  switch (q.type) {
+    case "single": return { ...base, kind: "single", options: q.options };
+    case "multiple": return { ...base, kind: "multi", options: q.options };
+    case "truefalse": return { ...base, kind: "truefalse", options: q.options };
+    case "match": return { ...base, kind: "match", pairs: q.pairs };
+    case "order": return { ...base, kind: "order", items: q.options?.map((o) => o.text) };
+    case "essay": return { ...base, kind: "essay", hint: q.answer };
+    default: return { ...base, kind: q.type, items: enetAccepted(q) };
+  }
+}
 
 /* ---------- Prefill từ đề kiểm tra ---------- */
 const EXAM_QUESTION_SAMPLES: { text: string; kind: QKind }[] = [
@@ -522,6 +540,7 @@ function Page() {
   const [manualKind, setManualKind] = useState<QKind | null>(null);
   const [pickerOpen, setPickerOpen] = useState(false);
   const [bankOpen, setBankOpen] = useState(false);
+  const [enetOpen, setEnetOpen] = useState(false);
   const totalScore = useMemo(() => questions.reduce((s, q) => s + (q.score || 0), 0), [questions]);
   const step2Valid = questions.length > 0;
 
@@ -578,7 +597,17 @@ function Page() {
       );
     }
     if (q.kind === "essay") return <span className="text-xs text-slate-500 italic">Học sinh tự trả lời</span>;
-    if (q.kind === "drag" || q.kind === "fill" || q.kind === "order")
+    if (q.kind === "truefalse")
+      return (
+        <div className="space-y-0.5">
+          {q.options?.map((o, i) => (
+            <div key={i} className="text-xs text-slate-600">
+              {o.text} — <b className={o.correct ? "text-emerald-700" : "text-rose-700"}>{o.correct ? "Đúng" : "Sai"}</b>
+            </div>
+          ))}
+        </div>
+      );
+    if (q.kind === "drag" || q.kind === "fill" || q.kind === "order" || q.kind === "short")
       return <div className="text-xs text-slate-600">{q.items?.join(" | ") || "-"}</div>;
     if (q.kind === "match")
       return (
@@ -772,6 +801,10 @@ function Page() {
                 <Database className="h-4 w-4" /> Thêm từ ngân hàng câu hỏi
               </Button>
 
+              <Button variant="outline" onClick={() => setEnetOpen(true)} className="gap-1.5">
+                <Library className="h-4 w-4" /> Ngân hàng câu hỏi EnetStudy <EnetNewTag />
+              </Button>
+
               <label className="inline-flex">
                 <input type="file" className="hidden" onChange={onImportFile}
                   accept=".xlsx,.xls,.csv,.docx" />
@@ -935,6 +968,14 @@ function Page() {
         kind={manualKind}
         onClose={() => setManualKind(null)}
         onSave={addQuestion}
+      />
+      <EnetQuestionBankDialog
+        open={enetOpen}
+        onClose={() => setEnetOpen(false)}
+        target="assignment"
+        grade={grade}
+        subject={subject}
+        onDone={(picked) => setQuestions((p) => [...p, ...picked.map(enetToQuestion)])}
       />
       <BankModal open={bankOpen} onClose={() => setBankOpen(false)} onAdd={(qs) => {
         setQuestions((p) => [...p, ...qs]);

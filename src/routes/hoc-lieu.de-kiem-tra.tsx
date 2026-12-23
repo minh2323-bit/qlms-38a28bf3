@@ -19,7 +19,7 @@ import {
   Table, TableBody, TableCell, TableHead, TableHeader, TableRow,
 } from "@/components/ui/table";
 import {
-  FileCheck2, Plus, Search, Filter, Upload, ChevronDown,
+  FileCheck2, Library, Plus, Search, Filter, Upload, ChevronDown,
   Grid3x3, Send, ListChecks, MoreVertical, Copy, Share2, Trash2, CheckSquare,
   Eye, ClipboardList, BookOpen, Info, Check,
 } from "lucide-react";
@@ -27,6 +27,9 @@ import { toast } from "sonner";
 import { getKnowledgeTree } from "@/lib/knowledge-tree";
 import { listMatrices } from "@/lib/matrix-store";
 import { listTests } from "@/lib/exam-store";
+import { EnetNewTag, EnetQuestionBankDialog } from "@/components/EnetQuestionBankDialog";
+import { ENET_CHAPTERS, enetPlainText } from "@/lib/enet-question-bank";
+import { QUESTION_TYPE_LABEL } from "@/components/QuestionFormModal";
 
 
 export const Route = createFileRoute("/hoc-lieu/de-kiem-tra")({
@@ -814,6 +817,7 @@ export function ExamWizard({
   const [classStep2, setClassStep2] = useState("4A");
   const [selectedStudents, setSelectedStudents] = useState<Set<string>>(new Set());
   const [questions, setQuestions] = useState<WizardQuestion[]>([]);
+  const [enetOpen, setEnetOpen] = useState(false);
 
   useEffect(() => {
     if (!open) return;
@@ -865,6 +869,17 @@ export function ExamWizard({
   const canNext1 = name && grade && subject && duration && scoreType && startAt;
 
   return (
+    <>
+    <EnetQuestionBankDialog
+      open={enetOpen}
+      onClose={() => setEnetOpen(false)}
+      target="exam"
+      grade={grade}
+      subject={subject}
+      onDone={(picked) => setQuestions((prev) => [...prev, ...picked.map((q, i) => ({
+        id: `enet-${q.id}-${Date.now()}-${i}`, content: enetPlainText(q), type: QUESTION_TYPE_LABEL[q.type], level: q.level, score: "1",
+      }))])}
+    />
     <Dialog open={open} onOpenChange={(o) => !o && close()}>
       <DialogContent className="max-w-5xl max-h-[92vh] overflow-y-auto">
         <DialogHeader>
@@ -1041,6 +1056,9 @@ export function ExamWizard({
                 <span className="text-xs px-2 py-1 rounded-full bg-amber-100 text-amber-700 border border-amber-200">0/10</span>
                 <Button variant="outline" className="gap-1" onClick={() => toast.success("Đã chia đều điểm cho các câu")}>
                   Chia đều điểm cho các câu
+                </Button>
+                <Button variant="outline" className="gap-1.5" onClick={() => setEnetOpen(true)}>
+                  <Library className="h-4 w-4" /> Ngân hàng câu hỏi EnetStudy <EnetNewTag />
                 </Button>
                 <DropdownMenu>
                   <DropdownMenuTrigger asChild>
@@ -1226,6 +1244,7 @@ export function ExamWizard({
         )}
       </DialogContent>
     </Dialog>
+    </>
   );
 }
 
@@ -1272,6 +1291,7 @@ function CreateExamWizard({
   const [duration, setDuration] = useState("45");
   const [questions, setQuestions] = useState<BankQuestion[]>([]);
   const [bankOpen, setBankOpen] = useState(false);
+  const [enetOpen, setEnetOpen] = useState(false);
 
   const subjects = grade ? (SUBJECTS_BY_GRADE[grade] ?? []) : [];
   const tree = useMemo(
@@ -1397,6 +1417,9 @@ function CreateExamWizard({
                   <Button variant="outline" className="gap-1" onClick={() => setBankOpen(true)}>
                     <ClipboardList className="h-4 w-4" /> Thêm từ ngân hàng câu hỏi
                   </Button>
+                  <Button variant="outline" className="gap-1.5" onClick={() => setEnetOpen(true)}>
+                    <Library className="h-4 w-4" /> Ngân hàng câu hỏi EnetStudy <EnetNewTag />
+                  </Button>
                   <DropdownMenu>
                     <DropdownMenuTrigger asChild>
                       <Button className="bg-indigo-700 hover:bg-indigo-800 gap-1">
@@ -1485,6 +1508,18 @@ function CreateExamWizard({
           )}
         </DialogContent>
       </Dialog>
+
+      <EnetQuestionBankDialog
+        open={enetOpen}
+        onClose={() => setEnetOpen(false)}
+        target="test"
+        grade={grade}
+        subject={subject}
+        onDone={(picked) => setQuestions((prev) => [...prev, ...picked.map((q, i) => ({
+          id: `enet-${q.id}-${Date.now()}-${i}`, content: enetPlainText(q), type: QUESTION_TYPE_LABEL[q.type],
+          level: q.level, chapter: ENET_CHAPTERS[q.chapter] ?? "", lesson: "",
+        }))])}
+      />
 
       {/* Bank picker */}
       <QuestionBankPicker

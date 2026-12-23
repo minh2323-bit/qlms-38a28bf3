@@ -510,7 +510,7 @@ export function AppShell({ children, role: roleProp, schoolYear, onSchoolYearCha
         <TopBar role={role} {...(schoolYear ? { schoolYear } : {})} {...(onSchoolYearChange ? { onSchoolYearChange } : {})} />
         <main className="flex-1 p-4 space-y-4 overflow-y-auto">{children}</main>
       </div>
-      {role === "department" && <Toaster position="top-right" />}
+      <Toaster position="top-right" />
     </div>
   );
 }

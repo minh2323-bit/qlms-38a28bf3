@@ -14,7 +14,6 @@ import { defaultTeacherScope, initialTeacherScoreSources, inTeacherScope, replac
 import { appendScoreTransfer } from "@/lib/score-transfer-history";
 import { ScoreTransferTag, ScoreTransferHistoryCells } from "@/components/ScoreTransferReceipt";
 import { SCORE_CONTENT_KINDS } from "@/lib/exam-score-import";
-import { Toaster } from "@/components/ui/sonner";
 import { ASSESSMENT_COLUMNS, ASSESSMENT_ROWS, filterAssessmentRows, unlockAssessmentColumn } from "@/lib/assessment-scores";
 import { downloadCsv } from "@/lib/report-export";
 import { isValidScore } from "@/lib/score";
@@ -108,7 +107,6 @@ function AssessmentTransferPage() {
   };
   const th = "border-b px-3 py-2 font-medium whitespace-nowrap";
   return <AppShell role="teacher">
-    <Toaster />
     <div className="space-y-4 p-2 sm:p-6 text-[13px]">
       <h1 className="text-lg font-semibold">Chuyển điểm sang CSDL</h1>
       <div className="flex flex-wrap items-center gap-2">

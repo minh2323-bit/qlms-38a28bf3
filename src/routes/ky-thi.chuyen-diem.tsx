@@ -13,7 +13,6 @@ import { SCORE_SUBJECTS } from "@/lib/score-subjects";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
-import { Toaster } from "@/components/ui/sonner";
 import { appendScoreTransfer, examTransferProgress } from "@/lib/score-transfer-history";
 import { ScoreTransferTag, ScoreTransferHistoryCells } from "@/components/ScoreTransferReceipt";
 import { useDemoAccount } from "@/lib/demo-account";
@@ -195,7 +194,6 @@ function ScoreTransferPage() {
 
   return (
     <AppShell>
-      <Toaster />
       <div className="p-6 space-y-4 text-[13px]">
         <div>
           <h1 className="text-lg font-semibold">Chuyển điểm thi sang CSDL</h1>

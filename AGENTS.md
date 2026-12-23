@@ -32,3 +32,5 @@
 - Sở dashboard analytics use department material identities and moderation state with explicitly labeled supplemental mock usage/question metrics; one URL filter scopes all cards, charts and lists, and period comparisons use an equal-length preceding interval to avoid invented growth.
 - Sở exam lists use the `src/lib/department-exams.ts` in-memory store; creation reuses the school wizards through a `department` prop (save/exit callbacks) instead of copying the steps, so both levels keep one flow.
 - Sở Kho học liệu derives its items from the `department.ts` materials and approval switch via `department-library.ts`, so the Kho never lists a material Quản lý học liệu has not released.
+- Teacher EnetStudy question import uses one shared `EnetQuestionBankDialog` backed by the `src/lib/enet-question-bank.ts` mock store; each host screen maps picked questions to its own question type so the picker stays independent of host data shapes.
+- `AppShell` owns the single sonner `Toaster` for every role; pages must not mount their own or toasts render twice.

@@ -28,6 +28,8 @@ import {
 } from "@/components/QuestionFormModal";
 import { draftExtras, QuestionExtraDetails, type QuestionExtras } from "@/components/QuestionExtras";
 import { toast } from "sonner";
+import { EnetNewTag, EnetQuestionBankDialog } from "@/components/EnetQuestionBankDialog";
+import { ENET_CHAPTERS, ENET_SOURCE, enetAccepted, type EnetQuestion } from "@/lib/enet-question-bank";
 
 export const Route = createFileRoute("/hoc-lieu/ngan-hang-cau-hoi")({
   head: () => ({
@@ -71,7 +73,8 @@ const REVIEWER_NAME = "Cô Nguyễn Thị Mai (Tổ trưởng tổ Toán)";
 
 /** Look up chapter/lesson labels from KNOWLEDGE_TREE */
 function chapterTitle(id?: string) {
-  return KNOWLEDGE_TREE.find((c) => c.id === id)?.title ?? "";
+  // Câu lấy từ kho ngoài (EnetStudy) lưu sẵn tên chương thay cho mã trong cây kiến thức.
+  return KNOWLEDGE_TREE.find((c) => c.id === id)?.title ?? id ?? "";
 }
 function lessonTitle(chapId?: string, lesId?: string) {
   const ch = KNOWLEDGE_TREE.find((c) => c.id === chapId);
@@ -140,6 +143,32 @@ function draftToQuestion(d: QuestionDraft): Question {
   };
 }
 
+/** Chuyển câu hỏi lấy từ kho EnetStudy thành câu hỏi trong ngân hàng của giáo viên, giữ nguyên đáp án. */
+function enetToQuestion(q: EnetQuestion, grade: string, subject: string): Question {
+  const accepted = enetAccepted(q);
+  const choice = q.type === "single" || q.type === "multiple";
+  return {
+    id: `q_enet_${q.id}_${Date.now()}`,
+    content: q.text,
+    type: q.type,
+    level: q.level,
+    source: ENET_SOURCE,
+    updatedAt: today(),
+    grade, subject,
+    chapter: ENET_CHAPTERS[q.chapter],
+    shareStatus: "none",
+    answers: choice ? q.options : undefined,
+    tfTitle: q.type === "truefalse" ? q.text : undefined,
+    tfItems: q.type === "truefalse" ? q.options : undefined,
+    shortAnswers: q.type === "short" ? accepted : undefined,
+    fillAnswers: q.type === "fill" ? accepted.map((x) => [x]) : undefined,
+    dragAnswers: q.type === "drag" ? accepted : undefined,
+    pairs: q.pairs,
+    orderItems: q.type === "order" ? q.options?.map((o) => o.text) : undefined,
+    explain: q.type === "essay" ? q.answer : undefined,
+  };
+}
+
 function TypeIcon({ type }: { type: QType }) {
   return <QuestionTypeIcon type={type} />;
 }
@@ -175,6 +204,10 @@ function NganHangCauHoiPage() {
 
   const [pickType, setPickType] = useState(false);
   const [fromFile, setFromFile] = useState(false);
+  const [enetOpen, setEnetOpen] = useState(false);
+  // Khối/Môn của kho EnetStudy lấy theo bộ lọc đang chọn, mặc định Khối 4 – Toán.
+  const enetGrade = filterGrade !== "all" ? filterGrade : "4";
+  const enetSubject = filterSubject !== "all" ? filterSubject : "Toán";
   const [creating, setCreating] = useState<QType | null>(null);
   const [viewing, setViewing] = useState<Question | null>(null);
   const [sharing, setSharing] = useState<Question[] | null>(null);
@@ -264,12 +297,15 @@ function NganHangCauHoiPage() {
                   <Plus className="h-4 w-4" /> Thêm mới <ChevronDown className="h-3.5 w-3.5" />
                 </Button>
               </DropdownMenuTrigger>
-              <DropdownMenuContent align="end" className="w-56">
+              <DropdownMenuContent align="end" className="w-64">
                 <DropdownMenuItem onClick={() => toast.info("Mở Kho chia sẻ...")}>
                   Thêm từ Kho chia sẻ
                 </DropdownMenuItem>
                 <DropdownMenuItem onClick={() => setFromFile(true)}>
                   Thêm từ tệp
+                </DropdownMenuItem>
+                <DropdownMenuItem onClick={() => setEnetOpen(true)} className="gap-2">
+                  Ngân hàng câu hỏi EnetStudy <EnetNewTag />
                 </DropdownMenuItem>
                 <DropdownMenuSeparator />
                 <DropdownMenuItem onClick={() => setPickType(true)}>
@@ -449,6 +485,15 @@ function NganHangCauHoiPage() {
         open={pickType}
         onClose={() => setPickType(false)}
         onPick={(t) => { setPickType(false); setCreating(t); }}
+      />
+
+      <EnetQuestionBankDialog
+        open={enetOpen}
+        onClose={() => setEnetOpen(false)}
+        target="bank"
+        grade={enetGrade}
+        subject={enetSubject}
+        onDone={(picked) => setItems((prev) => [...picked.map((q) => enetToQuestion(q, enetGrade, enetSubject)), ...prev])}
       />
 
       {/* From file modal */}
