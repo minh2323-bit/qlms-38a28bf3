@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { createFileRoute, Link, useHydrated } from "@tanstack/react-router";
-import { AlertTriangle, ArrowUpRight, BarChart3, BookOpen, Check, Download, Filter, Layers3, School, Star, Users, X } from "lucide-react";
+import { ArrowUpRight, BarChart3, BookOpen, Check, Download, Filter, Layers3, School, Star, Users, X } from "lucide-react";
 import { toast } from "sonner";
 import { AppShell } from "@/components/AppShell";
 import { Button } from "@/components/ui/button";
@@ -18,7 +18,7 @@ export const Route = createFileRoute("/so/")({
     { title: "Điều hành tài nguyên & hoạt động toàn Sở | QLMS" },
     { name: "description", content: "Tổng quan học liệu, ngân hàng câu hỏi, thẩm định, đóng góp và khai thác tài nguyên toàn Sở theo thời gian, cấp học, đơn vị." },
     { property: "og:title", content: "Điều hành tài nguyên & hoạt động toàn Sở" },
-    { property: "og:description", content: "Chỉ số tổng quan, xu hướng, độ phủ học liệu, xếp hạng đơn vị và hàng đợi thẩm định cấp Sở." },
+    { property: "og:description", content: "Chỉ số tổng quan, xu hướng, độ phủ học liệu, xếp hạng đơn vị cấp Sở." },
     { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" },
   ] }), component: DepartmentHome,
 });
@@ -63,8 +63,8 @@ function DepartmentHome() {
   const ranks = ranking === "top" ? d.rank : d.inactive;
   const descriptions = ["Các trường trong phạm vi đơn vị và cấp học đang chọn", "Học liệu được tiếp nhận, không gồm bài giảng", "Bài giảng được tiếp nhận trong kỳ", "Trường có học liệu được tiếp nhận trong kỳ", "Lượt xem và tải học liệu, bài giảng trong kỳ", "8 tài khoản nhân sự mẫu cấp Sở · không phụ thuộc bộ lọc trường"];
   const content = search.content === "lectures" ? "lectures" : "materials";
-  const series = d.levelSeries(content);
-  const maxLevel = Math.max(1, ...series.flatMap(s => s.points.map(p => p.count)));
+  const gradeCounts = Array.from({ length: 12 }, (_, i) => ({ grade: i + 1, count: (content === "lectures" ? d.lectures : d.resources).filter(m => m.grade === `Khối ${i + 1}`).length }));
+  const maxGrade = Math.max(1, ...gradeCounts.map(item => item.count));
   const maxApproved = Math.max(1, ...d.monthly.map(m => m.approved));
   const maxUsage = Math.max(1, ...d.monthly.map(m => m.usage));
   const pointX = (i: number) => 55 + (i + 0.5) * 640 / Math.max(1, d.monthly.length);
@@ -102,15 +102,13 @@ function DepartmentHome() {
       </button>)}
     </div>
     <div className="grid gap-4 lg:grid-cols-2" aria-label="Phân loại học liệu và bài giảng">
-      {["Phân loại HL theo Môn", "Phân loại HL theo Loại", "Phân loại BG theo Môn", "Phân loại BG theo Loại"].map((title, i) => <DistributionChart key={title} title={title} data={d.distributions[i] ?? []}/>)}
+      {["Phân loại HL theo Môn", "Phân loại HL theo Loại", "Phân loại BG theo Môn"].map((title, i) => <DistributionChart key={title} title={title} data={d.distributions[i] ?? []}/>)}
     </div>
     <section className={panel}>
-      <div className="flex flex-wrap items-center justify-between gap-3"><h2 className="text-lg font-semibold">Số {content === "lectures" ? "bài giảng" : "học liệu"} theo Cấp học</h2><div role="tablist" aria-label="Nội dung theo cấp học" className="flex gap-1 rounded-lg bg-muted p-1">{[["materials", "Học liệu"], ["lectures", "Bài giảng"]].map(([key, label]) => <button key={key} role="tab" aria-selected={content === key} onClick={() => navigate({ to: ".", search: { ...search, content: key } })} className={`rounded-md px-3 py-2 text-sm font-medium ${content === key ? "bg-card text-exam-primary shadow-xs" : "text-muted-foreground"}`}>{label}</button>)}</div></div>
-      <div className="mt-4 flex flex-wrap gap-4 text-xs">{series.map((item, i) => <span key={item.level} className="flex items-center gap-2"><span className="size-2.5 rounded-full" style={{ background: chartColors[i % chartColors.length] }}/>{item.level}</span>)}</div>
-      <div className="mt-3 overflow-x-auto"><svg viewBox="0 0 760 235" className="h-60 w-full min-w-[650px]" role="img" aria-label={`Biểu đồ đường ${content === "lectures" ? "bài giảng" : "học liệu"} theo cấp học`}>
-        {[0, 1, 2, 3, 4].map(t => <g key={t}><line x1="55" x2="695" y1={180 - t * 38} y2={180 - t * 38} stroke="var(--border)"/><text x="45" y={184 - t * 38} textAnchor="end" fontSize="11" fill="var(--muted-foreground)">{fmt(maxLevel * t / 4)}</text></g>)}
-        {d.monthly.map((m, i) => <text key={m.month} x={pointX(i)} y="206" textAnchor="middle" fontSize="11" fill="var(--muted-foreground)">{m.month.slice(5)}/{m.month.slice(2, 4)}</text>)}
-        {series.map((item, i) => <g key={item.level}><polyline points={item.points.map((p, index) => `${pointX(index)},${180 - p.count / maxLevel * 152}`).join(" ")} fill="none" stroke={chartColors[i % chartColors.length]} strokeWidth="2.5"/>{item.points.map((p, index) => <circle key={p.month} cx={pointX(index)} cy={180 - p.count / maxLevel * 152} r="4" fill={chartColors[i % chartColors.length]}><title>{`${item.level} · ${p.month}: ${p.count}`}</title></circle>)}</g>)}
+      <div className="flex flex-wrap items-center justify-between gap-3"><h2 className="text-lg font-semibold">Số {content === "lectures" ? "bài giảng" : "học liệu"} theo Khối</h2><div role="tablist" aria-label="Nội dung theo khối" className="flex gap-1 rounded-lg bg-muted p-1">{[["materials", "Học liệu"], ["lectures", "Bài giảng"]].map(([key, label]) => <button key={key} role="tab" aria-selected={content === key} onClick={() => navigate({ to: ".", search: { ...search, content: key } })} className={`rounded-md px-3 py-2 text-sm font-medium ${content === key ? "bg-card text-exam-primary shadow-xs" : "text-muted-foreground"}`}>{label}</button>)}</div></div>
+      <div className="mt-4 overflow-x-auto"><svg viewBox="0 0 760 235" className="h-60 w-full min-w-[650px]" role="img" aria-label={`Biểu đồ cột ${content === "lectures" ? "bài giảng" : "học liệu"} theo khối`}>
+        {[0, 1, 2, 3, 4].map(t => <g key={t}><line x1="55" x2="695" y1={180 - t * 38} y2={180 - t * 38} stroke="var(--border)"/><text x="45" y={184 - t * 38} textAnchor="end" fontSize="11" fill="var(--muted-foreground)">{fmt(Math.ceil(maxGrade / 4) * t)}</text></g>)}
+        {gradeCounts.map((item, i) => { const x = 55 + (i + 0.5) * 640 / 12; const height = item.count / (Math.ceil(maxGrade / 4) * 4) * 152; return <g key={item.grade}><rect x={x - 16} y={180 - height} width="32" height={height} rx="3" fill="var(--exam-primary)"><title>{`Khối ${item.grade}: ${item.count} ${content === "lectures" ? "bài giảng" : "học liệu"}`}</title></rect><text x={x} y={172 - height} textAnchor="middle" fontSize="11" fill="var(--exam-primary)">{item.count}</text><text x={x} y="206" textAnchor="middle" fontSize="11" fill="var(--muted-foreground)">Khối {item.grade}</text></g>; })}
       </svg></div>
     </section>
     <section className={panel}>
@@ -130,12 +128,7 @@ function DepartmentHome() {
     <section className={panel} id="department-ranking"><div className="flex flex-wrap items-center justify-between gap-3"><h2 className="text-lg font-semibold">Xếp hạng & Thi đua giữa các đơn vị</h2><div role="tablist" aria-label="Bảng đơn vị" className="flex flex-wrap gap-1 rounded-lg bg-muted p-1">{[["top", "Đóng góp chất lượng"], ["inactive", "Chưa phát sinh dữ liệu"]].map(([key, label]) => <button role="tab" key={key} aria-selected={ranking === key} onClick={() => navigate({ to: ".", search: { ...search, ranking: key } })} className={`rounded-md px-3 py-2 text-xs font-medium ${ranking === key ? "bg-card text-exam-primary shadow-xs" : "text-muted-foreground"}`}>{label}{key === "inactive" ? ` (${d.inactive.length})` : ""}</button>)}</div></div>
       <div className="mt-4 overflow-x-auto"><table className="w-full min-w-[650px] text-left text-[13px]"><thead className="bg-muted text-muted-foreground"><tr>{["Hạng", "Trường / Đơn vị", "Học liệu gửi lên", "Được tiếp nhận", "Tỷ lệ duyệt", "GV tham gia", ...(ranking === "inactive" ? ["Cảnh báo"] : [])].map(c => <th key={c} className="p-3 font-medium">{c}</th>)}</tr></thead><tbody>{ranks.map((s, i) => <tr key={s.name} className="border-b border-border"><td className="p-3 font-semibold text-exam-primary">{i + 1}</td><td className="p-3"><p className="font-medium">{s.name}</p><p className="text-xs text-muted-foreground">{s.office}</p></td><td className="p-3">{s.sent}</td><td className="p-3 text-exam-success">{s.approved}</td><td className="p-3">{fmt(s.rate)}%</td><td className="p-3">{s.teachers}</td>{ranking === "inactive" && <td className="p-3 text-exam-warning">{!s.sent ? "Chưa gửi học liệu" : "Chưa khai thác kho Sở"}</td>}</tr>)}</tbody></table>{!ranks.length && <p className="py-8 text-center text-sm text-muted-foreground">Không có đơn vị phù hợp.</p>}</div>
     </section>
-    <div className="grid gap-4 xl:grid-cols-2">
-      <section className={panel}><div className="flex items-center justify-between gap-2"><h2 className="text-lg font-semibold">Học liệu mới cần thẩm định</h2><Link to="/so/hoc-lieu" className="shrink-0 text-xs font-semibold text-exam-primary">Xem tất cả →</Link></div>
-        {d.overdue > 0 && <p className="mt-3 flex items-center gap-2 rounded-md bg-destructive/10 p-2 text-xs font-medium text-destructive"><AlertTriangle className="size-4"/>{d.overdue} học liệu chờ duyệt quá 7 ngày</p>}
-        <div className="mt-3 divide-y divide-border">{d.recent.map(m => <div key={m.id} className="py-3"><p className="font-medium">{m.name}</p><p className="mt-1 text-xs text-muted-foreground">{m.subject} · {m.grade} · {m.school} · {m.sharedAt}</p><div className="mt-2 flex gap-2"><Button size="sm" variant="outline" onClick={() => setSelected(m)}>Xem</Button><Button size="sm" className="bg-exam-success text-white" onClick={() => decide(m, "approved")}><Check className="size-3.5"/>Duyệt</Button></div></div>)}</div>
-        {!d.recent.length && <p className="py-8 text-center text-sm text-muted-foreground">{requireApproval ? "Không có học liệu chờ thẩm định trong kỳ." : "Không yêu cầu thẩm định. Bật yêu cầu duyệt trong Cấu hình."}</p>}
-      </section>
+    <div className="grid gap-4">
       <section className={panel}><h2 className="text-lg font-semibold">Top 5 học liệu được khai thác nhiều nhất</h2><p className="mt-1 text-xs text-muted-foreground">Theo kỳ đang chọn · lượt khai thác và đánh giá sao là dữ liệu mô phỏng</p><ol className="mt-3 divide-y divide-border">{d.trending.map((m, i) => <li key={m.id} className="flex gap-3 py-3"><span className="flex size-7 shrink-0 items-center justify-center rounded-lg bg-exam-tint text-sm font-bold text-exam-primary">{i + 1}</span><div className="min-w-0 flex-1"><button className="text-left font-medium hover:text-exam-primary" onClick={() => setSelected(m)}>{m.name}</button><p className="mt-1 text-xs text-muted-foreground">{m.school} · {m.subject} · {m.grade}</p><p className="mt-2 flex flex-wrap gap-3 text-xs"><span>{fmt(d.metrics(m).views + d.metrics(m).downloads)} lượt khai thác</span><span>{fmt(d.metrics(m).downloads)} lượt sao chép/tải</span><span className="inline-flex items-center gap-1 text-exam-warning"><Star className="size-3 fill-current"/>{d.metrics(m).rating.toFixed(1)}/5</span></p></div></li>)}</ol>{!d.trending.length && <p className="py-8 text-center text-sm text-muted-foreground">Chưa có học liệu được khai thác trong kỳ.</p>}</section>
     </div>
     <Dialog open={detail !== null} onOpenChange={open => { if (!open) setDetail(null); }}><DialogContent className="max-h-[85vh] max-w-3xl overflow-y-auto"><DialogHeader><DialogTitle>{detail !== null ? KPI[detail]?.label : "Chi tiết chỉ số"}</DialogTitle><DialogDescription>Dữ liệu cùng phạm vi bộ lọc: {d.from} – {d.to}. Các số khai thác và câu hỏi là dữ liệu mô phỏng.</DialogDescription></DialogHeader>
