@@ -6,8 +6,13 @@ import { QUESTION_TYPE_LABEL, QuestionTypeIcon } from "@/components/QuestionForm
 import {
   ENET_CHAPTERS, ENET_LEVELS, checkEnetAnswer, enetAccepted, enetAnswerLine, enetChips, enetDragBank,
   enetMatchRight, enetOrderStart, enetPage, enetPageCount, enetQuestionsFor, enetSegments,
-  filterEnetQuestions, pickedEnetQuestions, type EnetAttempt, type EnetQuestion,
+  filterEnetQuestions, pickedEnetQuestions, enetDestinationValid, type EnetDestination, type EnetAttempt, type EnetQuestion,
 } from "@/lib/enet-question-bank";
+
+import { getKnowledgeTree } from "@/lib/knowledge-tree";
+
+const GRADES = ["1", "2", "3", "4", "5"];
+const SUBJECTS = ["Toán", "Tiếng Việt", "Tiếng Anh", "Tự nhiên và Xã hội", "Đạo đức"];
 
 export type EnetTarget = "bank" | "test" | "exam" | "assignment";
 
@@ -43,14 +48,14 @@ function TypeTag({ type }: { type: EnetQuestion["type"] }) {
   );
 }
 
-/** Popup lấy câu hỏi từ kho EnetStudy; Khối và Môn lấy từ nội dung đang soạn nên không sửa được trong popup. */
+/** Chọn câu hỏi nguồn, sau đó xác nhận metadata đích trước khi nhập. */
 export function EnetQuestionBankDialog(props: {
   open: boolean;
   onClose: () => void;
   target: EnetTarget;
   grade: string;
   subject: string;
-  onDone: (picked: EnetQuestion[]) => void;
+  onDone: (picked: EnetQuestion[], destination: EnetDestination) => void;
 }) {
   return (
     <Dialog open={props.open} onOpenChange={(o) => !o && props.onClose()}>
@@ -62,7 +67,18 @@ export function EnetQuestionBankDialog(props: {
 }
 
 function EnetBody({ onClose, target, grade, subject, onDone }: Parameters<typeof EnetQuestionBankDialog>[0]) {
-  const all = useMemo(() => enetQuestionsFor(subject), [subject]);
+  const [sourceGrade, setSourceGrade] = useState(grade);
+  const [sourceSubject, setSourceSubject] = useState(subject);
+  const all = useMemo(() => enetQuestionsFor(sourceSubject, sourceGrade), [sourceSubject, sourceGrade]);
+  const [destinationStep, setDestinationStep] = useState(false);
+  const [destinationGrade, setDestinationGrade] = useState(grade);
+  const [destinationSubject, setDestinationSubject] = useState(subject);
+  const [destinationChapter, setDestinationChapter] = useState("");
+  const destinationChapters = getKnowledgeTree(destinationGrade, destinationSubject);
+  const chosenChapter = destinationChapters.find((c) => c.id === destinationChapter);
+  const destination: EnetDestination = { grade: destinationGrade, subject: destinationSubject, chapter: destinationChapter, chapterTitle: chosenChapter?.title ?? "" };
+  const destinationValid = enetDestinationValid(destination, destinationChapters);
+  const changeSource = () => { setSelected([]); setChapter(0); setPage(1); setViewId(null); };
   const [chapter, setChapter] = useState(0);
   const [level, setLevel] = useState("");
   const [page, setPage] = useState(1);
@@ -79,7 +95,13 @@ function EnetBody({ onClose, target, grade, subject, onDone }: Parameters<typeof
   const finish = () => {
     const picked = pickedEnetQuestions(all, selected);
     if (picked.length === 0) { toast.warning("Chưa chọn câu hỏi nào"); return; }
-    onDone(picked);
+    setDestinationStep(true);
+  };
+  const importQuestions = () => {
+    if (!destinationValid) return;
+    const picked = pickedEnetQuestions(all, selected);
+    if (!picked.length) return;
+    onDone(picked, destination);
     toast.success(`Đã thêm ${picked.length} câu từ Ngân hàng câu hỏi EnetStudy`);
     onClose();
   };
@@ -94,18 +116,50 @@ function EnetBody({ onClose, target, grade, subject, onDone }: Parameters<typeof
       <div className="flex shrink-0 items-start gap-3 border-b px-5 py-3.5">
         <div className="min-w-0 flex-1">
           <DialogTitle className="text-lg font-semibold leading-normal text-slate-900">Ngân hàng câu hỏi EnetStudy</DialogTitle>
-          <DialogDescription className="mt-0.5 text-[13px] text-slate-600">{SUBTITLE[target]}</DialogDescription>
+          <DialogDescription className="mt-0.5 text-[13px] text-slate-600">{destinationStep ? "Chọn Khối, Môn và Chương đích cho các câu hỏi đã chọn" : SUBTITLE[target]}</DialogDescription>
         </div>
         <button type="button" onClick={onClose} className="inline-flex h-[30px] items-center gap-1.5 rounded-lg px-2 text-sm text-slate-900 hover:bg-slate-100">
           <X className="h-4 w-4" /> Đóng
         </button>
       </div>
 
-      {!viewing ? (
+      {destinationStep ? (
+        <>
+          <div className="min-h-0 flex-1 overflow-y-auto bg-slate-50 p-5">
+            <h3 className="text-base font-semibold text-slate-900">Thông tin đích</h3>
+            <p className="mt-2 text-sm text-slate-600">Thông tin này áp dụng cho {selected.length} câu hỏi đã chọn, không thay đổi câu hỏi gốc trong kho EnetStudy.</p>
+            <div className="mt-5 grid gap-4 md:grid-cols-3">
+              <label className="grid gap-2 text-sm font-medium">Khối đích
+                <select aria-label="Khối đích" className={selectCls} value={destinationGrade} onChange={(e) => { setDestinationGrade(e.target.value); setDestinationChapter(""); }}>
+                  {GRADES.map((g) => <option key={g} value={g}>Khối {g}</option>)}
+                </select>
+              </label>
+              <label className="grid gap-2 text-sm font-medium">Môn đích
+                <select aria-label="Môn đích" className={selectCls} value={destinationSubject} onChange={(e) => { setDestinationSubject(e.target.value); setDestinationChapter(""); }}>
+                  {[...new Set([...SUBJECTS, subject])].map((s) => <option key={s} value={s}>{s}</option>)}
+                </select>
+              </label>
+              <label className="grid gap-2 text-sm font-medium">Chương đích
+                <select aria-label="Chương đích" className={selectCls} value={destinationChapter} onChange={(e) => setDestinationChapter(e.target.value)}>
+                  <option value="">Chọn chương đích</option>
+                  {destinationChapters.map((c) => <option key={c.id} value={c.id}>{c.title}</option>)}
+                </select>
+              </label>
+            </div>
+            {!destinationChapters.length && <p className="mt-4 text-sm text-slate-600">Chưa có chương trong dữ liệu mẫu cho Khối {destinationGrade} – {destinationSubject}.</p>}
+          </div>
+          <div className="flex shrink-0 flex-wrap items-center justify-end gap-2.5 border-t px-5 py-3">
+            {selectedBadge}
+            <button type="button" onClick={() => setDestinationStep(false)} className={footBtn}><ArrowLeft className="h-4 w-4" />Quay lại</button>
+            <button type="button" onClick={onClose} className={footBtn}>Huỷ</button>
+            <button type="button" disabled={!destinationValid} onClick={importQuestions} className="h-10 rounded-lg bg-exam-primary px-4 text-sm font-semibold text-white disabled:opacity-50">Xác nhận</button>
+          </div>
+        </>
+      ) : !viewing ? (
         <>
           <div className="grid shrink-0 grid-cols-2 gap-2.5 border-b px-5 py-3 md:grid-cols-4">
-            <select aria-label="Khối" disabled className={selectCls}><option>Khối {grade}</option></select>
-            <select aria-label="Môn" disabled className={selectCls}><option>{subject}</option></select>
+            <select aria-label="Khối" value={sourceGrade} onChange={(e) => { setSourceGrade(e.target.value); changeSource(); }} className={selectCls}>{GRADES.map((g) => <option key={g} value={g}>Khối {g}</option>)}</select>
+            <select aria-label="Môn" value={sourceSubject} onChange={(e) => { setSourceSubject(e.target.value); changeSource(); }} className={selectCls}>{[...new Set([...SUBJECTS, subject])].map((s) => <option key={s} value={s}>{s}</option>)}</select>
             <select aria-label="Chương / bài" className={selectCls} value={chapter}
               onChange={(e) => { setChapter(Number(e.target.value)); setPage(1); }}>
               {ENET_CHAPTERS.map((c, i) => <option key={c} value={i}>{c}</option>)}
@@ -121,7 +175,7 @@ function EnetBody({ onClose, target, grade, subject, onDone }: Parameters<typeof
             {rows.length === 0 && (
               <div className="p-10 text-center text-[13px] text-slate-500">
                 {all.length === 0
-                  ? `Kho EnetStudy chưa có câu hỏi cho môn ${subject}.`
+                  ? `Kho EnetStudy chưa có câu hỏi cho Khối ${sourceGrade} – ${sourceSubject}.`
                   : "Không có câu hỏi phù hợp bộ lọc."}
               </div>
             )}

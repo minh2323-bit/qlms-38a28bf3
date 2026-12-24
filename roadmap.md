@@ -131,3 +131,7 @@ Scope: this project remains a mockup. Exam data and account selection are in-mem
 - [x] Group Kho học liệu (new page) and Quản lý học liệu under the Học liệu số menu.
 - [x] Kỳ thi chính thức / ôn tập: Duyệt, Bỏ duyệt, Tạo kỳ thi and a right-side Bộ lọc panel (Khối, Môn, Chương, Thời gian tổ chức, Trạng thái; Đặt lại / Tìm kiếm).
 - [x] Tạo kỳ thi reuses the existing flows: 4 steps with ca thi for chính thức, 3 steps for ôn tập.
+
+# EnetStudy destination metadata
+- [x] Enable source grade/subject filters and add destination confirmation.
+- [x] Preserve destination metadata in all four hosts and verify tests/browser (full browser flow checked in personal question bank).

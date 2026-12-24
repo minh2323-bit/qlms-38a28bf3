@@ -114,6 +114,9 @@ type Question = {
   kind: QKind;
   text: string;
   score: number;
+  grade?: string;
+  subject?: string;
+  chapter?: string;
   options?: Option[];       // single/multi
   fileName?: string;        // essay
   hint?: string;            // essay
@@ -975,7 +978,7 @@ function Page() {
         target="assignment"
         grade={grade}
         subject={subject}
-        onDone={(picked) => setQuestions((p) => [...p, ...picked.map(enetToQuestion)])}
+        onDone={(picked, destination) => setQuestions((p) => [...p, ...picked.map((q, i) => ({ ...enetToQuestion(q, i), grade: destination.grade, subject: destination.subject, chapter: destination.chapter }))])}
       />
       <BankModal open={bankOpen} onClose={() => setBankOpen(false)} onAdd={(qs) => {
         setQuestions((p) => [...p, ...qs]);

@@ -21,7 +21,7 @@ import {
 import {
   Table, TableBody, TableCell, TableHead, TableHeader, TableRow,
 } from "@/components/ui/table";
-import { KNOWLEDGE_TREE } from "@/lib/knowledge-tree";
+import { KNOWLEDGE_TREE, KNOWLEDGE_TREE_G3, KNOWLEDGE_TREE_TV4, getKnowledgeTree } from "@/lib/knowledge-tree";
 import {
   PickQuestionTypeModal, QuestionFormModal, QuestionTypeIcon,
   QUESTION_TYPE_LABEL, type QuestionType, type QuestionDraft,
@@ -29,7 +29,7 @@ import {
 import { draftExtras, QuestionExtraDetails, type QuestionExtras } from "@/components/QuestionExtras";
 import { toast } from "sonner";
 import { EnetNewTag, EnetQuestionBankDialog } from "@/components/EnetQuestionBankDialog";
-import { ENET_CHAPTERS, ENET_SOURCE, enetAccepted, type EnetQuestion } from "@/lib/enet-question-bank";
+import { ENET_SOURCE, enetAccepted, type EnetDestination, type EnetQuestion } from "@/lib/enet-question-bank";
 
 export const Route = createFileRoute("/hoc-lieu/ngan-hang-cau-hoi")({
   head: () => ({
@@ -74,7 +74,7 @@ const REVIEWER_NAME = "Cô Nguyễn Thị Mai (Tổ trưởng tổ Toán)";
 /** Look up chapter/lesson labels from KNOWLEDGE_TREE */
 function chapterTitle(id?: string) {
   // Câu lấy từ kho ngoài (EnetStudy) lưu sẵn tên chương thay cho mã trong cây kiến thức.
-  return KNOWLEDGE_TREE.find((c) => c.id === id)?.title ?? id ?? "";
+  return [...KNOWLEDGE_TREE, ...KNOWLEDGE_TREE_G3, ...KNOWLEDGE_TREE_TV4].find((c) => c.id === id)?.title ?? id ?? "";
 }
 function lessonTitle(chapId?: string, lesId?: string) {
   const ch = KNOWLEDGE_TREE.find((c) => c.id === chapId);
@@ -144,7 +144,7 @@ function draftToQuestion(d: QuestionDraft): Question {
 }
 
 /** Chuyển câu hỏi lấy từ kho EnetStudy thành câu hỏi trong ngân hàng của giáo viên, giữ nguyên đáp án. */
-function enetToQuestion(q: EnetQuestion, grade: string, subject: string): Question {
+function enetToQuestion(q: EnetQuestion, destination: EnetDestination): Question {
   const accepted = enetAccepted(q);
   const choice = q.type === "single" || q.type === "multiple";
   return {
@@ -154,8 +154,8 @@ function enetToQuestion(q: EnetQuestion, grade: string, subject: string): Questi
     level: q.level,
     source: ENET_SOURCE,
     updatedAt: today(),
-    grade, subject,
-    chapter: ENET_CHAPTERS[q.chapter],
+    grade: destination.grade, subject: destination.subject,
+    chapter: destination.chapter,
     shareStatus: "none",
     answers: choice ? q.options : undefined,
     tfTitle: q.type === "truefalse" ? q.text : undefined,
@@ -212,8 +212,11 @@ function NganHangCauHoiPage() {
   const [viewing, setViewing] = useState<Question | null>(null);
   const [sharing, setSharing] = useState<Question[] | null>(null);
 
+  const filterChapters = filterGrade === "all" || filterSubject === "all"
+    ? [...KNOWLEDGE_TREE, ...KNOWLEDGE_TREE_G3, ...KNOWLEDGE_TREE_TV4]
+    : getKnowledgeTree(filterGrade, filterSubject);
   const filterLessons = useMemo(
-    () => KNOWLEDGE_TREE.find((c) => c.id === filterChapter)?.units ?? [],
+    () => [...KNOWLEDGE_TREE, ...KNOWLEDGE_TREE_G3, ...KNOWLEDGE_TREE_TV4].find((c) => c.id === filterChapter)?.units ?? [],
     [filterChapter],
   );
 
@@ -368,7 +371,7 @@ function NganHangCauHoiPage() {
             <SelectTrigger className="w-64 bg-white"><SelectValue placeholder="Chủ đề" /></SelectTrigger>
             <SelectContent>
               <SelectItem value="all">Tất cả chủ đề</SelectItem>
-              {KNOWLEDGE_TREE.map((c) => <SelectItem key={c.id} value={c.id}>{c.title}</SelectItem>)}
+              {filterChapters.map((c) => <SelectItem key={c.id} value={c.id}>{c.title}</SelectItem>)}
             </SelectContent>
           </Select>
           <Select value={filterLesson} onValueChange={setFilterLesson} disabled={filterChapter === "all"}>
@@ -493,7 +496,11 @@ function NganHangCauHoiPage() {
         target="bank"
         grade={enetGrade}
         subject={enetSubject}
-        onDone={(picked) => setItems((prev) => [...picked.map((q) => enetToQuestion(q, enetGrade, enetSubject)), ...prev])}
+        onDone={(picked, destination) => {
+          setItems((prev) => [...picked.map((q) => enetToQuestion(q, destination)), ...prev]);
+          setFilterGrade(destination.grade); setFilterSubject(destination.subject);
+          setFilterChapter(destination.chapter); setFilterLesson("all");
+        }}
       />
 
       {/* From file modal */}

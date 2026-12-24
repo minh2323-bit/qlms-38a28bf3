@@ -71,8 +71,8 @@ export const ENET_QUESTIONS: EnetQuestion[] = SEED.map(({ opts, pairs, ...q }, i
 }));
 
 /** Câu hỏi của kho theo môn đang soạn; kho mẫu chỉ có môn Toán. */
-export function enetQuestionsFor(subject: string): EnetQuestion[] {
-  return subject === ENET_SUBJECT ? ENET_QUESTIONS : [];
+export function enetQuestionsFor(subject: string, grade = "4"): EnetQuestion[] {
+  return subject === ENET_SUBJECT && grade === "4" ? ENET_QUESTIONS : [];
 }
 
 export function filterEnetQuestions(all: EnetQuestion[], chapter: number, level: string): EnetQuestion[] {
@@ -206,4 +206,10 @@ export function enetSegments(text: string): EnetSegment[] {
 /** Nội dung dạng chữ thuần (chỗ trống thành "...") cho các danh sách không hỗ trợ chỗ trống. */
 export function enetPlainText(q: EnetQuestion): string {
   return q.text.replace(/\[\(\d+\)\]/g, "...");
+}
+
+/** Metadata đích độc lập với chương của câu hỏi gốc. */
+export type EnetDestination = { grade: string; subject: string; chapter: string; chapterTitle: string };
+export function enetDestinationValid(destination: EnetDestination, chapters: { id: string; title: string }[]): boolean {
+  return !!destination.grade && !!destination.subject && chapters.some((c) => c.id === destination.chapter && c.title === destination.chapterTitle);
 }

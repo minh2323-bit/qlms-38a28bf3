@@ -1,7 +1,7 @@
 import { expect, test } from "bun:test";
 import {
   ENET_QUESTIONS, checkEnetAnswer, enetAccepted, enetMatchRight, enetPage, enetPageCount,
-  enetQuestionsFor, enetSegments, filterEnetQuestions, pickedEnetQuestions,
+  enetQuestionsFor, enetDestinationValid, enetSegments, filterEnetQuestions, pickedEnetQuestions,
 } from "./enet-question-bank";
 
 const byType = (type: string, chapter = 0) => ENET_QUESTIONS.find((q) => q.type === type && q.chapter === chapter)!;
@@ -62,3 +62,17 @@ test("tự luận không chấm tự động", () => {
 test("tách chỗ trống trong nội dung", () => {
   expect(enetSegments("A [(1)] B [(2)].")).toEqual([{ text: "A " }, { blank: 0 }, { text: " B " }, { blank: 1 }, { text: "." }]);
 });
+
+ test("bộ lọc Khối/Môn không trả câu mẫu ngoài phạm vi", () => {
+  expect(enetQuestionsFor("Toán", "4")).toHaveLength(21);
+  expect(enetQuestionsFor("Toán", "3")).toEqual([]);
+  expect(enetQuestionsFor("Tiếng Việt", "4")).toEqual([]);
+ });
+ test("chỉ xác nhận chương có trong danh sách đích", () => {
+  const chapters = [{ id: "g3-ch2", title: "Bảng nhân, bảng chia" }];
+  const destination = { grade: "3", subject: "Toán", chapter: "g3-ch2", chapterTitle: "Bảng nhân, bảng chia" };
+  expect(enetDestinationValid(destination, chapters)).toBe(true);
+  expect(enetDestinationValid({ ...destination, chapter: "" }, chapters)).toBe(false);
+  expect(enetDestinationValid({ ...destination, chapter: "t4-ch1" }, chapters)).toBe(false);
+  expect(enetDestinationValid(destination, [])).toBe(false);
+ });

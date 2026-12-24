@@ -28,7 +28,7 @@ import { getKnowledgeTree } from "@/lib/knowledge-tree";
 import { listMatrices } from "@/lib/matrix-store";
 import { listTests } from "@/lib/exam-store";
 import { EnetNewTag, EnetQuestionBankDialog } from "@/components/EnetQuestionBankDialog";
-import { ENET_CHAPTERS, enetPlainText } from "@/lib/enet-question-bank";
+import { enetPlainText } from "@/lib/enet-question-bank";
 import { QUESTION_TYPE_LABEL } from "@/components/QuestionFormModal";
 
 
@@ -758,7 +758,7 @@ export type ExamPrefill = {
   count: number;
 };
 
-type WizardQuestion = { id: string; content: string; type: string; level: string; score: string };
+type WizardQuestion = { id: string; content: string; type: string; level: string; score: string; grade?: string; subject?: string; chapter?: string };
 
 function buildWizardQuestions(count: number): WizardQuestion[] {
   const samples = [
@@ -876,8 +876,8 @@ export function ExamWizard({
       target="exam"
       grade={grade}
       subject={subject}
-      onDone={(picked) => setQuestions((prev) => [...prev, ...picked.map((q, i) => ({
-        id: `enet-${q.id}-${Date.now()}-${i}`, content: enetPlainText(q), type: QUESTION_TYPE_LABEL[q.type], level: q.level, score: "1",
+      onDone={(picked, destination) => setQuestions((prev) => [...prev, ...picked.map((q, i) => ({
+        id: `enet-${q.id}-${Date.now()}-${i}`, content: enetPlainText(q), type: QUESTION_TYPE_LABEL[q.type], level: q.level, score: "1", grade: destination.grade, subject: destination.subject, chapter: destination.chapterTitle,
       }))])}
     />
     <Dialog open={open} onOpenChange={(o) => !o && close()}>
@@ -1257,6 +1257,8 @@ type BankQuestion = {
   level: string;
   chapter: string;
   lesson: string;
+  grade?: string;
+  subject?: string;
 };
 
 const BANK_QUESTIONS: BankQuestion[] = [
@@ -1515,9 +1517,9 @@ function CreateExamWizard({
         target="test"
         grade={grade}
         subject={subject}
-        onDone={(picked) => setQuestions((prev) => [...prev, ...picked.map((q, i) => ({
+        onDone={(picked, destination) => setQuestions((prev) => [...prev, ...picked.map((q, i) => ({
           id: `enet-${q.id}-${Date.now()}-${i}`, content: enetPlainText(q), type: QUESTION_TYPE_LABEL[q.type],
-          level: q.level, chapter: ENET_CHAPTERS[q.chapter] ?? "", lesson: "",
+          level: q.level, chapter: destination.chapterTitle, lesson: "", grade: destination.grade, subject: destination.subject,
         }))])}
       />
 
