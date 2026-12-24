@@ -116,32 +116,35 @@ function EnetBody({ onClose, target, grade, subject, onDone }: Parameters<typeof
       <div className="flex shrink-0 items-start gap-3 border-b px-5 py-3.5">
         <div className="min-w-0 flex-1">
           <DialogTitle className="text-lg font-semibold leading-normal text-slate-900">Ngân hàng câu hỏi EnetStudy</DialogTitle>
-          <DialogDescription className="mt-0.5 text-[13px] text-slate-600">{destinationStep ? "Chọn Khối, Môn và Chương đích cho các câu hỏi đã chọn" : SUBTITLE[target]}</DialogDescription>
+          <DialogDescription className="mt-0.5 text-[13px] text-slate-600">{destinationStep ? "Chọn Khối, Môn và Chương cho các câu hỏi đã chọn" : SUBTITLE[target]}</DialogDescription>
         </div>
-        <button type="button" onClick={onClose} className="inline-flex h-[30px] items-center gap-1.5 rounded-lg px-2 text-sm text-slate-900 hover:bg-slate-100">
-          <X className="h-4 w-4" /> Đóng
-        </button>
+        <div className="flex shrink-0 items-center gap-3">
+          {selectedBadge}
+          <button type="button" onClick={onClose} className="inline-flex h-[30px] items-center gap-1.5 rounded-lg px-2 text-sm text-slate-900 hover:bg-slate-100">
+            <X className="h-4 w-4" /> Đóng
+          </button>
+        </div>
       </div>
 
       {destinationStep ? (
         <>
           <div className="min-h-0 flex-1 overflow-y-auto bg-slate-50 p-5">
-            <h3 className="text-base font-semibold text-slate-900">Thông tin đích</h3>
-            <p className="mt-2 text-sm text-slate-600">Thông tin này áp dụng cho {selected.length} câu hỏi đã chọn, không thay đổi câu hỏi gốc trong kho EnetStudy.</p>
+            <h3 className="text-base font-semibold text-slate-900">Thông tin câu hỏi trong kho của bạn</h3>
+            <p className="mt-2 text-sm text-slate-600">Thông tin sẽ gán với câu hỏi trong kho của bạn, giúp bạn dễ dàng tìm kiếm và sử dụng</p>
             <div className="mt-5 grid gap-4 md:grid-cols-3">
-              <label className="grid gap-2 text-sm font-medium">Khối đích
-                <select aria-label="Khối đích" className={selectCls} value={destinationGrade} onChange={(e) => { setDestinationGrade(e.target.value); setDestinationChapter(""); }}>
+              <label className="grid gap-2 text-sm font-medium">Khối
+                <select aria-label="Khối" className={selectCls} value={destinationGrade} onChange={(e) => { setDestinationGrade(e.target.value); setDestinationChapter(""); }}>
                   {GRADES.map((g) => <option key={g} value={g}>Khối {g}</option>)}
                 </select>
               </label>
-              <label className="grid gap-2 text-sm font-medium">Môn đích
-                <select aria-label="Môn đích" className={selectCls} value={destinationSubject} onChange={(e) => { setDestinationSubject(e.target.value); setDestinationChapter(""); }}>
+              <label className="grid gap-2 text-sm font-medium">Môn
+                <select aria-label="Môn" className={selectCls} value={destinationSubject} onChange={(e) => { setDestinationSubject(e.target.value); setDestinationChapter(""); }}>
                   {[...new Set([...SUBJECTS, subject])].map((s) => <option key={s} value={s}>{s}</option>)}
                 </select>
               </label>
-              <label className="grid gap-2 text-sm font-medium">Chương đích
-                <select aria-label="Chương đích" className={selectCls} value={destinationChapter} onChange={(e) => setDestinationChapter(e.target.value)}>
-                  <option value="">Chọn chương đích</option>
+              <label className="grid gap-2 text-sm font-medium">Chương
+                <select aria-label="Chương" className={selectCls} value={destinationChapter} onChange={(e) => setDestinationChapter(e.target.value)}>
+                  <option value="">Chọn chương</option>
                   {destinationChapters.map((c) => <option key={c.id} value={c.id}>{c.title}</option>)}
                 </select>
               </label>
@@ -149,9 +152,7 @@ function EnetBody({ onClose, target, grade, subject, onDone }: Parameters<typeof
             {!destinationChapters.length && <p className="mt-4 text-sm text-slate-600">Chưa có chương trong dữ liệu mẫu cho Khối {destinationGrade} – {destinationSubject}.</p>}
           </div>
           <div className="flex shrink-0 flex-wrap items-center justify-end gap-2.5 border-t px-5 py-3">
-            {selectedBadge}
             <button type="button" onClick={() => setDestinationStep(false)} className={footBtn}><ArrowLeft className="h-4 w-4" />Quay lại</button>
-            <button type="button" onClick={onClose} className={footBtn}>Huỷ</button>
             <button type="button" disabled={!destinationValid} onClick={importQuestions} className="h-10 rounded-lg bg-exam-primary px-4 text-sm font-semibold text-white disabled:opacity-50">Xác nhận</button>
           </div>
         </>
@@ -232,14 +233,12 @@ function EnetBody({ onClose, target, grade, subject, onDone }: Parameters<typeof
               className="h-[30px] w-[30px] rounded-md border border-slate-200 bg-white">›</button>
           </div>
           <div className="flex shrink-0 items-center justify-end gap-2.5 border-t px-5 py-3">
-            {selectedBadge}
-            <button type="button" onClick={onClose} className={`${footBtn} min-w-[100px] justify-center border-slate-300`}>Huỷ</button>
             <button type="button" onClick={finish}
               className="h-10 min-w-[100px] rounded-lg bg-blue-600 px-4 text-sm font-semibold text-white hover:bg-blue-700">Hoàn tất</button>
           </div>
         </>
       ) : (
-        <EnetTryView key={viewing.id} q={viewing} picked={selected.includes(viewing.id)} badge={selectedBadge}
+        <EnetTryView key={viewing.id} q={viewing} picked={selected.includes(viewing.id)}
           onBack={() => setViewId(null)}
           onPick={() => { if (!selected.includes(viewing.id)) toggle(viewing.id); setViewId(null); }} />
       )}
@@ -248,8 +247,8 @@ function EnetBody({ onClose, target, grade, subject, onDone }: Parameters<typeof
 }
 
 /** Xem chi tiết và làm thử một câu hỏi trước khi chọn. */
-function EnetTryView({ q, picked, badge, onBack, onPick }: {
-  q: EnetQuestion; picked: boolean; badge: React.ReactNode; onBack: () => void; onPick: () => void;
+function EnetTryView({ q, picked, onBack, onPick }: {
+  q: EnetQuestion; picked: boolean; onBack: () => void; onPick: () => void;
 }) {
   const [a, setA] = useState<EnetAttempt>({});
   const [checked, setChecked] = useState(false);
@@ -417,7 +416,6 @@ function EnetTryView({ q, picked, badge, onBack, onPick }: {
       <div className="flex shrink-0 flex-wrap items-center justify-between gap-2.5 border-t px-5 py-3">
         <button type="button" onClick={onBack} className={footBtn}><ArrowLeft className="h-4 w-4" /> Quay lại</button>
         <div className="flex flex-wrap items-center gap-2.5">
-          {badge}
           <button type="button" className={footBtn}
             onClick={() => { setA({}); setChecked(false); setLeftPick(null); setFocusBlank(null); }}>
             <RotateCcw className="h-4 w-4" /> Làm lại
