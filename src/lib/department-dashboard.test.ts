@@ -4,6 +4,20 @@ import type { SharedMaterial } from "./department";
 const material = (id: string, status: SharedMaterial["status"], sharedAt = "01/09/2026"): SharedMaterial => ({ id, status, sharedAt, school: "Tiểu học Tô Hiệu", sharedBy: "Giáo viên A", name: id, type: "Bộ câu hỏi", subject: "Toán", grade: "Khối 4" });
 const rows = [material("hl-1", "approved"), material("hl-2", "pending"), material("hl-3", "rejected")];
 describe("department dashboard rules", () => {
+  it("separates material and lecture totals and their distributions", () => {
+    const lecture = { ...material("hl-4", "approved"), type: "Bài giảng" };
+    const d = dashboardAnalytics([...rows, lecture], true, DEFAULT_DASHBOARD_FILTER);
+    expect(d.overviewValues).toEqual([10, 1, 1, 1, 636, 8]);
+    expect(d.distributions[0]).toEqual([{ label: "Toán", count: 1 }]);
+    expect(d.distributions[3]).toEqual([{ label: "Bài giảng", count: 1 }]);
+    expect(d.levelSeries("lectures").find(s => s.level === "Tiểu học")?.points[0]?.count).toBe(1);
+    expect(d.levelSeries("materials").find(s => s.level === "Tiểu học")?.points[0]?.count).toBe(1);
+  });
+  it("scopes the new totals and line series with the same unit and date filters", () => {
+    const d = dashboardAnalytics(rows, true, { ...DEFAULT_DASHBOARD_FILTER, level: "THPT" });
+    expect(d.overviewValues).toEqual([2, 0, 0, 0, 0, 8]);
+    expect(d.levelSeries("materials").every(s => s.points.every(p => p.count === 0))).toBe(true);
+  });
   it("counts only approved public content when moderation is on", () => {
     const d = dashboardAnalytics(rows, true, DEFAULT_DASHBOARD_FILTER);
     expect(d.values).toEqual([1, 40, 1, 10, 1, 192]);

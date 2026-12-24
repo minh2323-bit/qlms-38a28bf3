@@ -76,7 +76,19 @@ export function dashboardAnalytics(materials: SharedMaterial[], requireApproval:
     const items = accepted.filter(m => m.grade === `Khối ${i + 1}` && m.subject === subject);
     return { subject, resources: items.length, questions: items.reduce((a, m) => a + metrics(m).questions, 0) };
   }) }));
+  // Account count is a supplemental snapshot of the eight demo staff accounts.
+  const accountCount = 8;
+  const resources = accepted.filter(m => m.type !== "Bài giảng");
+  const lectures = accepted.filter(m => m.type === "Bài giảng");
+  const groupBy = (items: SharedMaterial[], key: "subject" | "type") => [...new Set(items.map(m => m[key]))].sort().map(label => ({ label, count: items.filter(m => m[key] === label).length }));
+  const overviewValues = [schools.length, resources.length, lectures.length, new Set(resources.map(m => m.school)).size, accepted.reduce((sum, m) => sum + metrics(m).views + metrics(m).downloads, 0), accountCount];
+  const levelSeries = (kind: "materials" | "lectures") => {
+    const items = kind === "lectures" ? lectures : resources;
+    return schools.length ? LEVEL_OPTIONS.filter(level => schools.some(s => s.level === level)).map(level => ({ level, points: monthly.map(({ month }) => ({ month, count: items.filter(m => materialDate(m).startsWith(month) && schools.some(s => s.name === m.school && s.level === level)).length })) })) : [];
+  };
   return { validRange, from, to, schools, rows, accepted, pending, rejected, metrics, values: summarize(rows), previous: summarize(previous),
+    overviewValues, resources, lectures, accountCount, levelSeries,
+    distributions: [groupBy(resources, "subject"), groupBy(resources, "type"), groupBy(lectures, "subject"), groupBy(lectures, "type")],
     overdue: pending.filter(m => isoDay(DASHBOARD_AS_OF) - isoDay(materialDate(m)) > 7 * DAY).length,
     contributing: new Set(accepted.map(m => m.school)).size, rank, inactive: rank.filter(s => !s.sent || !s.usage), monthly, subjects, coverage,
     formats: [...new Set(accepted.map(m => m.type))].map(type => ({ type, count: accepted.filter(m => m.type === type).length })),

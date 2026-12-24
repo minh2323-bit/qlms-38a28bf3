@@ -135,3 +135,8 @@ Scope: this project remains a mockup. Exam data and account selection are in-mem
 # EnetStudy destination metadata
 - [x] Enable source grade/subject filters and add destination confirmation.
 - [x] Preserve destination metadata in all four hosts and verify tests/browser (full browser flow checked in personal question bank).
+
+# Trang chủ cấp Sở: chỉ số và biểu đồ
+- [x] Đổi sáu chỉ số và thêm bốn biểu đồ tròn.
+- [x] Biểu đồ đường theo cấp học có tab Học liệu/Bài giảng; cột kép đóng góp/khai thác; ô độ phủ chỉ một số.
+- [x] Kiểm tra số liệu, bộ lọc và hiển thị trình duyệt.
