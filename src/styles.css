@@ -251,7 +251,6 @@ html { font-size: 16.75px; }
 
 /* Sở reference system: pale blue canvas, white surfaces, compact tables. */
 .department-theme {
-  --background: oklch(0.958 0.018 263);
   --foreground: oklch(0.23 0.008 260);
   --card: oklch(1 0 0);
   --card-foreground: var(--foreground);
@@ -273,7 +272,6 @@ html { font-size: 16.75px; }
   --material-table-head: oklch(0.945 0.024 255);
   --department-heading: oklch(0.36 0.025 260);
   --department-table-heading: oklch(0.27 0.06 262);
-  background: var(--background);
   color: var(--foreground);
   font-family: Arial, Helvetica, sans-serif;
   font-size: 13px;
@@ -315,7 +313,6 @@ html { font-size: 16.75px; }
   .department-materials { min-height: 0; }
 }
 .dark .department-theme {
-  --background: oklch(0.19 0.023 263);
   --foreground: oklch(0.96 0.006 260);
   --card: oklch(0.24 0.023 263);
   --primary: oklch(0.76 0.12 260);

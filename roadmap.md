@@ -145,3 +145,9 @@ Scope: this project remains a mockup. Exam data and account selection are in-mem
 - [x] Bỏ nhãn Dữ liệu mô phỏng và thêm nút Tìm kiếm cạnh Đặt lại.
 - [x] Cập nhật mô tả mặc định; khi tìm kiếm, hiển thị phạm vi đã áp dụng và tính lại số liệu.
 - [x] Kiểm tra luồng nhập bộ lọc, tìm kiếm, đặt lại trên trình duyệt.
+
+# Sở pages background
+
+- [x] Remove the pale blue page background from every Sở page and return to the shared white/gray canvas.
+- [x] Drop the white wrapper that only existed to cover the blue canvas on the official-exam creation page.
+- [x] Verify the canvas on home, exam list, exam creation, materials, library and staff pages.
