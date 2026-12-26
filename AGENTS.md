@@ -34,3 +34,5 @@
 - Sở Kho học liệu derives its items from the `department.ts` materials and approval switch via `department-library.ts`, so the Kho never lists a material Quản lý học liệu has not released.
 - Teacher EnetStudy question import uses one shared `EnetQuestionBankDialog` backed by the `src/lib/enet-question-bank.ts` mock store; each host screen maps picked questions to its own question type so the picker stays independent of host data shapes.
 - `AppShell` owns the single sonner `Toaster` for every role; pages must not mount their own or toasts render twice.
+- The assistant connection (`src/lib/mcp`) requires OAuth through Lovable Cloud; `/login` and the consent route exist only for that flow, so the mock app pages stay open and the demo account selector remains presentation-only.
+- `tsconfig.json` excludes `*.test.*` files because `bun:test` types redefine `fetch` and break the generated Cloud clients; tests are checked by `bun test` only.

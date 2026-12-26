@@ -14,6 +14,7 @@ import { Route as GiaoBaiTapRouteImport } from './routes/giao-bai-tap'
 import { Route as GvcnRouteImport } from './routes/gvcn'
 import { Route as HieuTruongRouteImport } from './routes/hieu-truong'
 import { Route as HocSinhRouteImport } from './routes/hoc-sinh'
+import { Route as LoginRouteImport } from './routes/login'
 import { Route as LopHocSoRouteImport } from './routes/lop-hoc-so'
 import { Route as LopTrucTuyenRouteImport } from './routes/lop-truc-tuyen'
 import { Route as McpRouteImport } from './routes/mcp'
@@ -58,6 +59,7 @@ import { Route as SoCauHinhRouteImport } from './routes/so.cau-hinh'
 import { Route as SoHocLieuRouteImport } from './routes/so.hoc-lieu'
 import { Route as SoKhoHocLieuRouteImport } from './routes/so.kho-hoc-lieu'
 import { Route as ThongKeChuyenDiemRouteImport } from './routes/thong-ke_.chuyen-diem'
+import { Route as DotlovableOauthConsentRouteImport } from './routes/[.]lovable.oauth.consent'
 import { Route as Char91DotmcpChar93InvokeToolToolRouteImport } from './routes/[.mcp]/invoke-tool/$tool'
 import { Route as GiaoBaiTapTaoMoiBaiTapDocRouteImport } from './routes/giao-bai-tap.tao-moi.bai-tap-doc'
 import { Route as GiaoBaiTapTaoMoiDeLuyenTapRouteImport } from './routes/giao-bai-tap.tao-moi.de-luyen-tap'
@@ -111,6 +113,11 @@ const HieuTruongRoute = HieuTruongRouteImport.update({
 const HocSinhRoute = HocSinhRouteImport.update({
   id: '/hoc-sinh',
   path: '/hoc-sinh',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const LoginRoute = LoginRouteImport.update({
+  id: '/login',
+  path: '/login',
   getParentRoute: () => rootRouteImport,
 } as any)
 const LopHocSoRoute = LopHocSoRouteImport.update({
@@ -336,6 +343,11 @@ const ThongKeChuyenDiemRoute = ThongKeChuyenDiemRouteImport.update({
   path: '/thong-ke/chuyen-diem',
   getParentRoute: () => rootRouteImport,
 } as any)
+const DotlovableOauthConsentRoute = DotlovableOauthConsentRouteImport.update({
+  id: '/.lovable/oauth/consent',
+  path: '/.lovable/oauth/consent',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const Char91DotmcpChar93InvokeToolToolRoute =
   Char91DotmcpChar93InvokeToolToolRouteImport.update({
     id: '/.mcp/invoke-tool/$tool',
@@ -497,6 +509,7 @@ export interface FileRoutesByFullPath {
   '/gvcn': typeof GvcnRoute
   '/hieu-truong': typeof HieuTruongRoute
   '/hoc-sinh': typeof HocSinhRouteWithChildren
+  '/login': typeof LoginRoute
   '/lop-hoc-so': typeof LopHocSoRouteWithChildren
   '/lop-truc-tuyen': typeof LopTrucTuyenRouteWithChildren
   '/mcp': typeof McpRoute
@@ -541,6 +554,7 @@ export interface FileRoutesByFullPath {
   '/lop-hoc-so/': typeof LopHocSoIndexRoute
   '/lop-truc-tuyen/': typeof LopTrucTuyenIndexRoute
   '/so/': typeof SoIndexRoute
+  '/.lovable/oauth/consent': typeof DotlovableOauthConsentRoute
   '/.mcp/invoke-tool/$tool': typeof Char91DotmcpChar93InvokeToolToolRoute
   '/giao-bai-tap/tao-moi/bai-tap-doc': typeof GiaoBaiTapTaoMoiBaiTapDocRoute
   '/giao-bai-tap/tao-moi/de-luyen-tap': typeof GiaoBaiTapTaoMoiDeLuyenTapRoute
@@ -575,6 +589,7 @@ export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/gvcn': typeof GvcnRoute
   '/hieu-truong': typeof HieuTruongRoute
+  '/login': typeof LoginRoute
   '/mcp': typeof McpRoute
   '/thoi-khoa-bieu': typeof ThoiKhoaBieuRoute
   '/thong-ke': typeof ThongKeRoute
@@ -616,6 +631,7 @@ export interface FileRoutesByTo {
   '/lop-hoc-so': typeof LopHocSoIndexRoute
   '/lop-truc-tuyen': typeof LopTrucTuyenIndexRoute
   '/so': typeof SoIndexRoute
+  '/.lovable/oauth/consent': typeof DotlovableOauthConsentRoute
   '/.mcp/invoke-tool/$tool': typeof Char91DotmcpChar93InvokeToolToolRoute
   '/giao-bai-tap/tao-moi/bai-tap-doc': typeof GiaoBaiTapTaoMoiBaiTapDocRoute
   '/giao-bai-tap/tao-moi/de-luyen-tap': typeof GiaoBaiTapTaoMoiDeLuyenTapRoute
@@ -653,6 +669,7 @@ export interface FileRoutesById {
   '/gvcn': typeof GvcnRoute
   '/hieu-truong': typeof HieuTruongRoute
   '/hoc-sinh': typeof HocSinhRouteWithChildren
+  '/login': typeof LoginRoute
   '/lop-hoc-so': typeof LopHocSoRouteWithChildren
   '/lop-truc-tuyen': typeof LopTrucTuyenRouteWithChildren
   '/mcp': typeof McpRoute
@@ -697,6 +714,7 @@ export interface FileRoutesById {
   '/lop-hoc-so/': typeof LopHocSoIndexRoute
   '/lop-truc-tuyen/': typeof LopTrucTuyenIndexRoute
   '/so/': typeof SoIndexRoute
+  '/.lovable/oauth/consent': typeof DotlovableOauthConsentRoute
   '/.mcp/invoke-tool/$tool': typeof Char91DotmcpChar93InvokeToolToolRoute
   '/giao-bai-tap/tao-moi/bai-tap-doc': typeof GiaoBaiTapTaoMoiBaiTapDocRoute
   '/giao-bai-tap/tao-moi/de-luyen-tap': typeof GiaoBaiTapTaoMoiDeLuyenTapRoute
@@ -735,6 +753,7 @@ export interface FileRouteTypes {
     | '/gvcn'
     | '/hieu-truong'
     | '/hoc-sinh'
+    | '/login'
     | '/lop-hoc-so'
     | '/lop-truc-tuyen'
     | '/mcp'
@@ -779,6 +798,7 @@ export interface FileRouteTypes {
     | '/lop-hoc-so/'
     | '/lop-truc-tuyen/'
     | '/so/'
+    | '/.lovable/oauth/consent'
     | '/.mcp/invoke-tool/$tool'
     | '/giao-bai-tap/tao-moi/bai-tap-doc'
     | '/giao-bai-tap/tao-moi/de-luyen-tap'
@@ -813,6 +833,7 @@ export interface FileRouteTypes {
     | '/'
     | '/gvcn'
     | '/hieu-truong'
+    | '/login'
     | '/mcp'
     | '/thoi-khoa-bieu'
     | '/thong-ke'
@@ -854,6 +875,7 @@ export interface FileRouteTypes {
     | '/lop-hoc-so'
     | '/lop-truc-tuyen'
     | '/so'
+    | '/.lovable/oauth/consent'
     | '/.mcp/invoke-tool/$tool'
     | '/giao-bai-tap/tao-moi/bai-tap-doc'
     | '/giao-bai-tap/tao-moi/de-luyen-tap'
@@ -890,6 +912,7 @@ export interface FileRouteTypes {
     | '/gvcn'
     | '/hieu-truong'
     | '/hoc-sinh'
+    | '/login'
     | '/lop-hoc-so'
     | '/lop-truc-tuyen'
     | '/mcp'
@@ -934,6 +957,7 @@ export interface FileRouteTypes {
     | '/lop-hoc-so/'
     | '/lop-truc-tuyen/'
     | '/so/'
+    | '/.lovable/oauth/consent'
     | '/.mcp/invoke-tool/$tool'
     | '/giao-bai-tap/tao-moi/bai-tap-doc'
     | '/giao-bai-tap/tao-moi/de-luyen-tap'
@@ -971,6 +995,7 @@ export interface RootRouteChildren {
   GvcnRoute: typeof GvcnRoute
   HieuTruongRoute: typeof HieuTruongRoute
   HocSinhRoute: typeof HocSinhRouteWithChildren
+  LoginRoute: typeof LoginRoute
   LopHocSoRoute: typeof LopHocSoRouteWithChildren
   LopTrucTuyenRoute: typeof LopTrucTuyenRouteWithChildren
   McpRoute: typeof McpRoute
@@ -999,6 +1024,7 @@ export interface RootRouteChildren {
   SoKhoHocLieuRoute: typeof SoKhoHocLieuRoute
   ThongKeChuyenDiemRoute: typeof ThongKeChuyenDiemRoute
   SoIndexRoute: typeof SoIndexRoute
+  DotlovableOauthConsentRoute: typeof DotlovableOauthConsentRoute
   Char91DotmcpChar93InvokeToolToolRoute: typeof Char91DotmcpChar93InvokeToolToolRoute
   HocLieuBaiGiangLessonSlugRoute: typeof HocLieuBaiGiangLessonSlugRoute
   HocLieuBaiGiangTaoMoiRoute: typeof HocLieuBaiGiangTaoMoiRoute
@@ -1057,6 +1083,13 @@ declare module '@tanstack/react-router' {
       path: '/hoc-sinh'
       fullPath: '/hoc-sinh'
       preLoaderRoute: typeof HocSinhRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/login': {
+      id: '/login'
+      path: '/login'
+      fullPath: '/login'
+      preLoaderRoute: typeof LoginRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/lop-hoc-so': {
@@ -1365,6 +1398,13 @@ declare module '@tanstack/react-router' {
       path: '/thong-ke/chuyen-diem'
       fullPath: '/thong-ke/chuyen-diem'
       preLoaderRoute: typeof ThongKeChuyenDiemRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/.lovable/oauth/consent': {
+      id: '/.lovable/oauth/consent'
+      path: '/.lovable/oauth/consent'
+      fullPath: '/.lovable/oauth/consent'
+      preLoaderRoute: typeof DotlovableOauthConsentRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/.mcp/invoke-tool/$tool': {
@@ -1686,6 +1726,7 @@ const rootRouteChildren: RootRouteChildren = {
   GvcnRoute: GvcnRoute,
   HieuTruongRoute: HieuTruongRoute,
   HocSinhRoute: HocSinhRouteWithChildren,
+  LoginRoute: LoginRoute,
   LopHocSoRoute: LopHocSoRouteWithChildren,
   LopTrucTuyenRoute: LopTrucTuyenRouteWithChildren,
   McpRoute: McpRoute,
@@ -1715,6 +1756,7 @@ const rootRouteChildren: RootRouteChildren = {
   SoKhoHocLieuRoute: SoKhoHocLieuRoute,
   ThongKeChuyenDiemRoute: ThongKeChuyenDiemRoute,
   SoIndexRoute: SoIndexRoute,
+  DotlovableOauthConsentRoute: DotlovableOauthConsentRoute,
   Char91DotmcpChar93InvokeToolToolRoute: Char91DotmcpChar93InvokeToolToolRoute,
   HocLieuBaiGiangLessonSlugRoute: HocLieuBaiGiangLessonSlugRoute,
   HocLieuBaiGiangTaoMoiRoute: HocLieuBaiGiangTaoMoiRoute,
