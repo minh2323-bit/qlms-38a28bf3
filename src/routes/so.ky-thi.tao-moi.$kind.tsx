@@ -47,15 +47,18 @@ function DepartmentExamCreate() {
   if (kind === "chinh-thuc") {
     return (
       <AppShell>
-        <OfficialExamWizard
-          department={{
-            onExit,
-            onSave: (e) => addDepartmentExam({
-              kind: "official", name: e.name, grade: e.grade, subjects: [e.subject], chapter: chapterName(e.grade, e.subject, e.chapter),
-              start: dayOf(e.start), end: dayOf(e.end || e.start), participants: e.students.length,
-            }),
-          }}
-        />
+        {/* Sở pages put their content on a white surface; the wizard otherwise sat directly on the pale blue canvas. */}
+        <div className="bg-card rounded-2xl border shadow-sm p-6">
+          <OfficialExamWizard
+            department={{
+              onExit,
+              onSave: (e) => addDepartmentExam({
+                kind: "official", name: e.name, grade: e.grade, subjects: [e.subject], chapter: chapterName(e.grade, e.subject, e.chapter),
+                start: dayOf(e.start), end: dayOf(e.end || e.start), participants: e.students.length,
+              }),
+            }}
+          />
+        </div>
       </AppShell>
     );
   }
