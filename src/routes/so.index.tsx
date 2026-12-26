@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { createFileRoute, Link, useHydrated } from "@tanstack/react-router";
 import { ArrowUpRight, BarChart3, BookOpen, Check, Download, Filter, Layers3, School, Star, Users, X } from "lucide-react";
 import { toast } from "sonner";
@@ -33,6 +33,14 @@ const KPI = [
   { label: "Lượt khai thác & Tải về", icon: Download },
   { label: "Tổng số tài khoản cấp Sở", icon: Users },
 ];
+const DEFAULT_DESCRIPTIONS = [
+  "Các trường trong phạm vi đơn vị và cấp học đang chọn",
+  "Tổng số học liệu giáo viên đã chia sẻ trên hệ thống, các giáo viên dùng EnetStudy trong Sở có thể khai thác",
+  "Tổng số bài giảng giáo viên đã chia sẻ trên hệ thống, các giáo viên dùng EnetStudy trong Sở có thể khai thác",
+  "Tổng số các trường đã chia sẻ ít nhất 1 học liệu",
+  "Lượt xem và tải học liệu, bài giảng trong kỳ",
+  "Các tài khoản của nhân sự cấp Sở với hệ thống",
+];
 const chartColors = ["var(--exam-primary)", "var(--exam-success)", "var(--exam-warning)", "var(--chart-4)", "var(--chart-5)"];
 function DistributionChart({ title, data }: { title: string; data: { label: string; count: number }[] }) {
   const total = data.reduce((sum, item) => sum + item.count, 0);
@@ -53,15 +61,22 @@ function DistributionChart({ title, data }: { title: string; data: { label: stri
 function DepartmentHome() {
   const hydrated = useHydrated();
   const search = Route.useSearch(); const navigate = Route.useNavigate();
-  const filter = { ...DEFAULT_DASHBOARD_FILTER, ...search };
+  const filter: DashboardFilter = { ...DEFAULT_DASHBOARD_FILTER, ...search };
+  const [draft, setDraft] = useState<DashboardFilter>(filter);
+  useEffect(() => { setDraft({ ...DEFAULT_DASHBOARD_FILTER, ...search }); }, [search]);
   const { materials, requireApproval } = useDepartment();
   const d = dashboardAnalytics(materials, requireApproval, filter);
   const [detail, setDetail] = useState<number | null>(null);
   const [selected, setSelected] = useState<SharedMaterial | null>(null);
-  const change = (key: keyof DashboardFilter, value: string) => navigate({ to: ".", search: { ...search, [key]: value } });
+  const change = (key: keyof DashboardFilter, value: string) => setDraft(current => ({ ...current, [key]: value }));
+  const applyFilter = () => navigate({ to: ".", search: { ...search, ...draft } });
+  const resetFilter = () => { setDraft(DEFAULT_DASHBOARD_FILTER); navigate({ to: ".", search: { ...search, ...DEFAULT_DASHBOARD_FILTER } }); };
   const ranking = search.ranking === "inactive" ? "inactive" : "top";
   const ranks = ranking === "top" ? d.rank : d.inactive;
-  const descriptions = ["Các trường trong phạm vi đơn vị và cấp học đang chọn", "Học liệu được tiếp nhận, không gồm bài giảng", "Bài giảng được tiếp nhận trong kỳ", "Trường có học liệu được tiếp nhận trong kỳ", "Lượt xem và tải học liệu, bài giảng trong kỳ", "8 tài khoản nhân sự mẫu cấp Sở · không phụ thuộc bộ lọc trường"];
+  const isDefaultFilter = (Object.keys(DEFAULT_DASHBOARD_FILTER) as (keyof DashboardFilter)[]).every(key => filter[key] === DEFAULT_DASHBOARD_FILTER[key]);
+  const periodLabel = filter.period === "semester1" ? "Học kỳ I" : filter.period === "semester2" ? "Học kỳ II" : filter.period === "month" ? `Tháng ${filter.month}` : filter.period === "custom" ? `${filter.from} – ${filter.to}` : "Cả năm học";
+  const scopeText = [`Năm học ${filter.year}–${Number(filter.year) + 1}`, periodLabel, filter.level === "all" ? "Tất cả cấp học" : `Cấp học ${filter.level}`, filter.unit === "all" ? "Toàn Sở" : filter.unit].join(" · ");
+  const descriptions = isDefaultFilter ? DEFAULT_DESCRIPTIONS : DEFAULT_DESCRIPTIONS.map(() => `Kết quả theo bộ lọc: ${scopeText}`);
   const content = search.content === "lectures" ? "lectures" : "materials";
   const gradeCounts = Array.from({ length: 12 }, (_, i) => ({ grade: i + 1, count: (content === "lectures" ? d.lectures : d.resources).filter(m => m.grade === `Khối ${i + 1}`).length }));
   const maxGrade = Math.max(1, ...gradeCounts.map(item => item.count));
@@ -73,24 +88,23 @@ function DepartmentHome() {
     setMaterialStatus(m.id, status); setSelected(null);
     toast.success(status === "approved" ? "Đã duyệt học liệu" : "Đã từ chối học liệu");
   };
-  return <AppShell schoolYear={`${filter.year} - ${Number(filter.year) + 1}`} onSchoolYearChange={year => change("year", year.slice(0, 4))}>
+  return <AppShell schoolYear={`${draft.year} - ${Number(draft.year) + 1}`} onSchoolYearChange={year => change("year", year.slice(0, 4))}>
     <div className="flex flex-wrap items-start justify-between gap-3">
       <div><p className="text-xs font-semibold uppercase tracking-wider text-exam-primary">Trung tâm điều hành cấp Sở</p><h1 className="mt-1 text-2xl font-bold">Tài nguyên & Hoạt động toàn Sở</h1><p className="mt-1 text-sm text-muted-foreground">Sở GD&ĐT Hà Nội · Năm học {filter.year}–{Number(filter.year) + 1} · Cập nhật: 16/12/2026</p></div>
-      <span className="rounded-full bg-exam-warning-tint px-3 py-1.5 text-xs font-medium text-exam-warning">Dữ liệu mô phỏng</span>
     </div>
     <section className={panel} aria-label="Bộ lọc điều hành" data-testid={hydrated ? "department-dashboard-ready" : undefined}>
       <h2 className="mb-3 flex items-center gap-2 text-base font-semibold"><Filter className="size-4 text-exam-primary"/>Bộ lọc điều hành</h2>
       <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-5">
-        <label className="space-y-1 text-xs font-medium">Năm học<select className={control} aria-label="Năm học điều hành" value={filter.year} onChange={e => change("year", e.target.value)}>{[2026, 2025, 2024].map(y => <option key={y} value={y}>{y}–{y + 1}</option>)}</select></label>
-        <label className="space-y-1 text-xs font-medium">Thời gian<select className={control} aria-label="Thời gian" value={filter.period} onChange={e => change("period", e.target.value)}><option value="year">Cả năm học</option><option value="semester1">Học kỳ I</option><option value="semester2">Học kỳ II</option><option value="month">Theo tháng</option><option value="custom">Khoảng ngày tùy chỉnh</option></select></label>
-        <label className="space-y-1 text-xs font-medium">Cấp học<select className={control} aria-label="Cấp học" value={filter.level} onChange={e => change("level", e.target.value)}><option value="all">Tất cả cấp học</option>{LEVEL_OPTIONS.map(l => <option key={l}>{l}</option>)}</select></label>
-        <label className="space-y-1 text-xs font-medium xl:col-span-2">Đơn vị trực thuộc<select className={control} aria-label="Đơn vị trực thuộc" value={filter.unit} onChange={e => change("unit", e.target.value)}><option value="all">Toàn Sở</option><optgroup label="Phòng GD&ĐT">{[...new Set(DEPARTMENT_SCHOOLS.map(s => s.office))].map(o => <option key={o}>{o}</option>)}</optgroup><optgroup label="Trường / Trung tâm">{DEPARTMENT_SCHOOLS.map(s => <option key={s.name}>{s.name}</option>)}</optgroup></select></label>
+        <label className="space-y-1 text-xs font-medium">Năm học<select className={control} aria-label="Năm học điều hành" value={draft.year} onChange={e => change("year", e.target.value)}>{[2026, 2025, 2024].map(y => <option key={y} value={y}>{y}–{y + 1}</option>)}</select></label>
+        <label className="space-y-1 text-xs font-medium">Thời gian<select className={control} aria-label="Thời gian" value={draft.period} onChange={e => change("period", e.target.value)}><option value="year">Cả năm học</option><option value="semester1">Học kỳ I</option><option value="semester2">Học kỳ II</option><option value="month">Theo tháng</option><option value="custom">Khoảng ngày tùy chỉnh</option></select></label>
+        <label className="space-y-1 text-xs font-medium">Cấp học<select className={control} aria-label="Cấp học" value={draft.level} onChange={e => change("level", e.target.value)}><option value="all">Tất cả cấp học</option>{LEVEL_OPTIONS.map(l => <option key={l}>{l}</option>)}</select></label>
+        <label className="space-y-1 text-xs font-medium xl:col-span-2">Đơn vị trực thuộc<select className={control} aria-label="Đơn vị trực thuộc" value={draft.unit} onChange={e => change("unit", e.target.value)}><option value="all">Toàn Sở</option><optgroup label="Phòng GD&ĐT">{[...new Set(DEPARTMENT_SCHOOLS.map(s => s.office))].map(o => <option key={o}>{o}</option>)}</optgroup><optgroup label="Trường / Trung tâm">{DEPARTMENT_SCHOOLS.map(s => <option key={s.name}>{s.name}</option>)}</optgroup></select></label>
       </div>
       <div className="mt-3 flex flex-wrap items-center gap-3">
-        {filter.period === "month" && <label className="flex items-center gap-2 text-xs">Tháng<input type="month" className={`${control} max-w-44`} aria-label="Tháng" value={filter.month} onChange={e => change("month", e.target.value)}/></label>}
-        {filter.period === "custom" && <><label className="flex items-center gap-2 text-xs">Từ ngày<input type="date" className={control} aria-label="Từ ngày" value={filter.from} onChange={e => change("from", e.target.value)}/></label><label className="flex items-center gap-2 text-xs">Đến ngày<input type="date" className={control} aria-label="Đến ngày" value={filter.to} onChange={e => change("to", e.target.value)}/></label></>}
-        <p className="text-xs text-muted-foreground">{d.validRange ? `${d.from.split("-").reverse().join("/")} – ${d.to.split("-").reverse().join("/")} · ${d.schools.length} đơn vị` : "Khoảng ngày không hợp lệ. Ngày kết thúc phải sau hoặc bằng ngày bắt đầu."}</p>
-        <Button variant="ghost" size="sm" className="ml-auto" onClick={() => navigate({ to: ".", search: {} })}>Đặt lại</Button>
+        {draft.period === "month" && <label className="flex items-center gap-2 text-xs">Tháng<input type="month" className={`${control} max-w-44`} aria-label="Tháng" value={draft.month} onChange={e => change("month", e.target.value)}/></label>}
+        {draft.period === "custom" && <><label className="flex items-center gap-2 text-xs">Từ ngày<input type="date" className={control} aria-label="Từ ngày" value={draft.from} onChange={e => change("from", e.target.value)}/></label><label className="flex items-center gap-2 text-xs">Đến ngày<input type="date" className={control} aria-label="Đến ngày" value={draft.to} onChange={e => change("to", e.target.value)}/></label></>}
+        <p className="text-xs text-muted-foreground">{d.validRange ? `Phạm vi đang áp dụng: ${d.from.split("-").reverse().join("/")} – ${d.to.split("-").reverse().join("/")} · ${d.schools.length} đơn vị` : "Khoảng ngày không hợp lệ. Ngày kết thúc phải sau hoặc bằng ngày bắt đầu."}</p>
+        <div className="ml-auto flex items-center gap-2"><Button variant="ghost" size="sm" onClick={resetFilter}>Đặt lại</Button><Button size="sm" onClick={applyFilter}>Tìm kiếm</Button></div>
       </div>
     </section>
     <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3" aria-label="Chỉ số tổng quan">

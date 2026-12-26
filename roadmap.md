@@ -140,3 +140,8 @@ Scope: this project remains a mockup. Exam data and account selection are in-mem
 - [x] Đổi sáu chỉ số và thêm bốn biểu đồ tròn.
 - [x] Biểu đồ đường theo cấp học có tab Học liệu/Bài giảng; cột kép đóng góp/khai thác; ô độ phủ chỉ một số.
 - [x] Kiểm tra số liệu, bộ lọc và hiển thị trình duyệt.
+
+# Trang chủ cấp Sở: bộ lọc và mô tả chỉ số
+- [x] Bỏ nhãn Dữ liệu mô phỏng và thêm nút Tìm kiếm cạnh Đặt lại.
+- [x] Cập nhật mô tả mặc định; khi tìm kiếm, hiển thị phạm vi đã áp dụng và tính lại số liệu.
+- [x] Kiểm tra luồng nhập bộ lọc, tìm kiếm, đặt lại trên trình duyệt.
